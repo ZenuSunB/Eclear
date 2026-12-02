@@ -142,8 +142,8 @@ def format_reduction(nodes, removed, exact):
 
 
 def format_residual(lower, upper):
-    start = tex_integer(lower)
-    return start if lower == upper else start + "--" + tex_integer(upper)
+    prefix = "" if lower == upper else r"$\leq$"
+    return prefix + tex_integer(upper)
 
 
 def format_total(label, rows):

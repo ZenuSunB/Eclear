@@ -192,14 +192,15 @@ def summarize(extraction, lossy, scaling, uptime):
     all_raw = sum_int(extraction, "cyc_classes_raw")
     lower = sum_int(after_ld, "res_lb_classes")
     upper = sum(map(residual_upper, after_ld))
+    guaranteed_removed_hundredths = 10_000 * (all_raw - upper) // all_raw
     fast_s = [float(r["f_s"]) for r in cyclic if r["f_s"]]
     fast = dict(
         FExactGraphs=len(fast_exact), FCyclicGraphs=len(after_ld),
         FTCFCertified=sum(int(r["res_lb_classes"] or 0) > 0 for r in after_ld),
         FTCFFree=sum(residual_upper(r) == 0 for r in fast_exact),
         FResLB=lower, FResUB=upper, FResLBPercent=percent(lower, all_raw),
-        FResUBPercent=percent(upper, all_raw),
-        FRemovablePercent=f"{(10_000 * (all_raw - upper) // all_raw) / 100:.2f}",
+        FResUBPercent=f"{(10_000 - guaranteed_removed_hundredths) / 100:.2f}",
+        FRemovablePercent=f"{guaranteed_removed_hundredths / 100:.2f}",
         FPtwoShare=percent(sum_int(extraction, "f_p2_live"), sum_int(extraction, "f_live")),
         FMedianSeconds=f"{median(fast_s):.1f}" if fast_s else "--",
         FUnknownNodes=sum_int(extraction, "f_unknown"),
@@ -212,11 +213,12 @@ def summarize(extraction, lossy, scaling, uptime):
 def cycle_figure_row(family, rows):
     raw = sum_int(rows, "cyc_classes_raw")
     after_ld = sum_int(rows, "cyc_classes_after_ld")
-    lower, upper = sum_int(rows, "res_lb_classes"), sum(map(residual_upper, rows))
+    upper = sum(map(residual_upper, rows))
     scale = 10**6
-    parts = [round(100 * scale * count / raw)
-             for count in (raw - after_ld, after_ld - upper, lower, upper - lower)]
-    largest = max(range(len(parts)), key=parts.__getitem__)
+    parts = [round(100 * scale * count / raw) for count in (raw - after_ld, after_ld - upper)]
+    # Keep the displayed residual fraction an upper bound after rounding.
+    parts.append((100 * scale * upper + raw - 1) // raw)
+    largest = 0 if parts[0] >= parts[1] else 1
     parts[largest] += 100 * scale - sum(parts)
     return (family, SUITES[family] if family != "all" else "All",
             *(f"{count / scale:.6f}" for count in parts))
@@ -243,7 +245,7 @@ def write_cycle_figure(extraction):
     families = sorted({r["family"] for r in cyclic})
     cycles = [cycle_figure_row(family, [r for r in cyclic if r["family"] == family])
               for family in families] + [cycle_figure_row("all", cyclic)]
-    write_figure_data("fig_cycles.csv", "family label ld rcd residual undetermined", cycles)
+    write_figure_data("fig_cycles.csv", "family label ld rcd residual_ub", cycles)
 
 
 def figure_data(extraction, scaling):

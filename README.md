@@ -52,7 +52,7 @@ A cycle that survives both passes is *residual*. Breaking it solely by deleting 
 
 [![Three plots show the breakdown of cyclic classes by benchmark suite, exact solve times before and after pruning, and local pruning time versus input size.](docs/figures/benchmark-results.png)](paper/figures/experiments.pdf)
 
-*Paper Figure 4. The left panel classifies the e-classes on cycles, with a 72-class uncertainty interval from Tensat `vgg`. The middle panel compares solve time on the original graph with the locally pruned graph G₁ and, where it is acyclic, the fully pruned graph G₂. Dotted lines mark the 120-second limit. The right panel compares the whole-graph and strongly connected component (SCC) implementations of local pruning.*
+*Paper Figure 4. The left panel shows the shares removable at each stage and the share that may remain cyclic. The middle panel compares solve time on the original graph with the locally pruned graph G₁ and, where it is acyclic, the fully pruned graph G₂. Runs without an optimal solver status are plotted at the 120-second limit, marked by dotted lines. The right panel compares the strongly connected component (SCC) implementation of local pruning with completed whole-graph runs.*
 
 The effect on solve time varied across inputs. For the 48 cases where CP-SAT reported optimality both before and after local pruning, the median ratio of original to pruned solve time was 1.17. The results come from single runs on a shared machine. The underlying results are in [the generated-graph results](experiments/results.csv), [the extraction study](experiments/extraction.csv), and [the benchmark table data](paper/figures/data/full_table.csv).
 

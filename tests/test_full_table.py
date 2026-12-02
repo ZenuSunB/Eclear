@@ -2,12 +2,23 @@ import unittest
 
 from experiments.cases import named_cases
 from experiments.extraction_study import record_classification
-from experiments.full_table import full_row, short_name
+from experiments.full_table import format_residual, full_row, short_name
+from experiments.study_fragments import cycle_figure_row
 from src.semantic_pruning import prune_local_scc
 from src.witness_fast import classify_root_live
 
 
 class FullTable(unittest.TestCase):
+    def test_inexact_residual_counts_display_only_the_upper_bound(self):
+        self.assertEqual(format_residual(996, 1068), r"$\leq$1{,}068")
+        self.assertEqual(format_residual(0, 0), "0")
+
+    def test_cycle_plot_combines_certified_and_possible_residual_classes(self):
+        rows = [dict(cyc_classes_raw="12", cyc_classes_after_ld="9",
+                     res_lb_classes="2", res_ub_classes="4")]
+        self.assertEqual(cycle_figure_row("tensat", rows),
+                         ("tensat", "Tensat", "25.000000", "41.666666", "33.333334"))
+
     def test_witness_only_result_can_be_exact(self):
         local = prune_local_scc(named_cases()["Residual cycle"])
         result = classify_root_live(local, p2_only=True)

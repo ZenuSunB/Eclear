@@ -1,5 +1,5 @@
 % Figure 4: experiment plots, drawn by pgfplots straight from paper/figures/data/*.csv,
-% which experiments/extraction_study.py writes. Plain black-and-white style:
+% which experiments/study_fragments.py writes. Plain black-and-white style:
 % black axes with inward ticks, grey-level bars with thin black outlines, black markers.
 \begin{tikzpicture}
 \begin{groupplot}[
@@ -31,9 +31,8 @@
 ]
 \addplot[fill=black!70, draw=black, line width=.3pt] table[x=ld, y expr=\coordindex] {figures/data/fig_cycles.csv};
 \addplot[fill=black!30, draw=black, line width=.3pt] table[x=rcd, y expr=\coordindex] {figures/data/fig_cycles.csv};
-\addplot[fill=white, draw=black, line width=.3pt] table[x=residual, y expr=\coordindex] {figures/data/fig_cycles.csv};
-\addplot[pattern=north east lines, pattern color=black!70, draw=black, line width=.3pt] table[x=undetermined, y expr=\coordindex] {figures/data/fig_cycles.csv};
-\legend{LD-removable, RCD-removable, residual, undetermined}
+\addplot[fill=white, draw=black, line width=.3pt] table[x=residual_ub, y expr=\coordindex] {figures/data/fig_cycles.csv};
+\legend{LD-removable, RCD-removable, may remain cyclic}
 % ------------------------------------------------------------------ (b)
 \nextgroupplot[
   xmode=log, ymode=log, log basis x=10, log basis y=10,

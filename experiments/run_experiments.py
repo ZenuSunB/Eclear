@@ -226,6 +226,7 @@ def fragments(rows, bench, *, from_csv=False):
     counts = dict(
         SmallGraphCount=len(rows), SmallNodeCount=total(rows, "original"),
         SmallSolutionCount=total(rows, "solutions_original"),
+        SmallResidualGraphs=sum(int(r["scc_final"]) > 0 for r in rows),
         FamilyGraphCount=sum(r["suite"] == "family" for r in rows),
         RewriteCount=sum(r["suite"] == "rewrite" for r in rows),
         RandomCount=len(random), RandomEmpty=sum(int(r["solutions_original"]) == 0 for r in random),
