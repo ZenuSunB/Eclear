@@ -1,0 +1,25 @@
+% Compile once with -jobname=figure-labels before enabling \CropPaperFigures.
+\AddToHook{class/acmart/after}{%
+  \usepackage{tikz}
+  \usepackage{pgfplots}
+  \usetikzlibrary{arrows.meta,patterns,decorations.pathreplacing}
+  \usepgfplotslibrary{groupplots}
+  \pgfplotsset{compat=1.18}
+  \definecolor{ink}{HTML}{233442}
+  \ifdefined\CropPaperFigures
+    \usepackage{xr}
+    \externaldocument[figure-export-]{figure-labels}
+    \usepackage[active,tightpage]{preview}
+    \setlength{\PreviewBorder}{0pt}
+    \PreviewEnvironment{tikzpicture}
+  \fi
+}
+\newcommand{\paperfigure}[1]{%
+  \begingroup
+  \ifdefined\CropPaperFigures
+    \let\originalfigureref\ref
+    \renewcommand{\ref}[1]{\originalfigureref*{figure-export-##1}}%
+  \fi
+  \input{figures/#1}%
+  \endgroup}
+\input{main.tex}

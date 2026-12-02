@@ -1,0 +1,187 @@
+% Figure 3: the whole pipeline on one e-graph, in three rows.
+%   G: R = {r(A)}, A = {a, f(B)}, B = {b, g(A), h(C,A)}, C = {k(B)}.
+%   D(G) has the cycles A<->B (A->B from f; B->A from g and h) and B<->C (B->C from h;
+%   C->B from k). h is LD; g and k are RCD. Deleting h breaks B<->C; deleting g then
+%   breaks A<->B. The legal extractions are {r,a} and {r,f,b} before and after pruning.
+% Conventions as in Fig. 1: e-classes are dashed regions, e-nodes solid boxes; in the
+% graphs, a vertex or arc that is never generated or is deleted is dashed grey.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ class/.style={draw=ink!75,rounded corners=4pt,line width=.65pt,fill=ink!3,dash pattern=on 3pt off 2pt},
+ cname/.style={font=\footnotesize\bfseries,fill=white,inner sep=1pt},
+ en/.style={draw=ink!85,rounded corners=1.5pt,inner xsep=3pt,inner ysep=1.5pt,fill=white,line width=.6pt},
+ dep/.style={-{Stealth[length=4pt,width=3.4pt]},draw=ink,line width=.6pt},
+ v/.style={draw=ink,circle,inner sep=0pt,minimum size=13pt,fill=white,line width=.6pt},
+ dv/.style={v,draw=ink!45,text=ink!50,dash pattern=on 2pt off 1.5pt},
+ term/.style={draw=ink,rounded corners=2pt,inner xsep=2.5pt,inner ysep=1.6pt,fill=white,line width=.6pt},
+ dterm/.style={term,draw=ink!45,text=ink!50,dash pattern=on 2pt off 1.5pt},
+ arc/.style={-{Stealth[length=4.2pt,width=3.6pt]},draw=ink,line width=.6pt},
+ tl/.style={draw=ink,line width=.6pt},
+ live/.style={-{Stealth[length=4.8pt,width=4pt]},draw=ink,line width=1.2pt},
+ dead/.style={-{Stealth[length=4.2pt,width=3.6pt]},draw=ink!45,line width=.65pt,dash pattern=on 2.4pt off 1.6pt},
+ deadtl/.style={draw=ink!45,line width=.65pt,dash pattern=on 2.4pt off 1.6pt},
+ lab/.style={font=\scriptsize,inner sep=1pt},
+ note/.style={font=\scriptsize,align=left,anchor=north west,inner sep=0pt,text width=#1},
+ note/.default=4cm,
+ panel/.style={anchor=west,font=\small\bfseries},
+ sub/.style={anchor=west,font=\footnotesize},
+ sep/.style={draw=ink!25,line width=.4pt}]
+% ############################################################## row 1: the input
+\begin{scope}[yshift=7.30cm]
+% ---------------- (a) e-graph
+\node[panel] at (0,3.10) {(a) E-graph $G$};
+\draw[class] (.15,2.15) rectangle (1.40,2.72); \node[cname] at (.37,2.72) {$R$};
+\draw[class] (.00,.05) rectangle (1.40,1.62);  \node[cname] at (.22,1.62) {$A$};
+\draw[class] (1.90,.00) rectangle (3.25,1.90); \node[cname] at (3.03,1.90) {$B$};
+\draw[class] (3.70,.50) rectangle (4.55,1.20); \node[cname] at (4.35,1.20) {$C$};
+\node[en] (r) at (.78,2.43) {$r(A)$};
+\node[en] (a) at (.70,1.27) {$a$};
+\node[en] (f) at (.70,.58) {$f(B)$};
+\node[en] (b) at (2.58,1.57) {$b$};
+\node[en] (g) at (2.58,.98) {$g(A)$};
+\node[en] (h) at (2.58,.33) {$h(C,A)$};
+\node[en] (k) at (4.12,.85) {$k(B)$};
+\draw[dep] (r.south) -- (.78,1.62);
+\draw[dep] (f.east) -- (1.90,.58);
+\draw[dep] (g.west) -- (1.40,.98);
+\draw[dep] (h.west) -- (1.40,.33);
+\draw[dep] (h.east) -- (3.70,.62);
+\draw[dep] (k.west) -- (3.25,.85);
+% ---------------- (b) class dependency graph
+\draw[sep] (4.85,-.10) -- (4.85,3.25);
+\node[panel] at (5.00,3.10) {(b) $D(G)$};
+\node[v] (dR) at (5.45,2.40) {$R$};
+\node[v] (dA) at (5.45,.95) {$A$};
+\node[v] (dB) at (6.90,.95) {$B$};
+\node[v] (dC) at (8.35,.95) {$C$};
+\draw[dep] (dR) -- node[lab,left] {$r$} (dA);
+\draw[dep] (dA) to[bend left=30] node[lab,above] {$f$} (dB);
+\draw[dep] (dB) to[bend left=30] node[lab,below] {$g,h$} (dA);
+\draw[dep] (dB) to[bend left=30] node[lab,above] {$h$} (dC);
+\draw[dep] (dC) to[bend left=30] node[lab,below] {$k$} (dB);
+\node[note=2.55cm] at (6.05,2.62) {edge labels: the e-nodes that support each edge};
+% ---------------- (c) B-hypergraph
+\draw[sep] (8.95,-.10) -- (8.95,3.25);
+\node[panel] at (9.10,3.10) {(c) $H(G)$: each e-node becomes a hyperarc (tail, head)};
+\node[anchor=north west,font=\scriptsize,inner sep=0pt] at (9.15,2.72) {%
+ \renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{0pt}%
+ \begin{tabular}{@{}r@{\;$\mapsto$\;}l@{}}
+ $r(A)$ & $e_r=(\{A\},R)$\\
+ $a$ & $e_a=(\{s\},A)$\\
+ $f(B)$ & $e_f=(\{B\},A)$\\
+ $b$ & $e_b=(\{s\},B)$\\
+ $g(A)$ & $e_g=(\{A\},B)$\\
+ $h(C,A)$ & $e_h=(\{A,C\},B)$\\
+ $k(B)$ & $e_k=(\{B\},C)$
+ \end{tabular}};
+\node[v] (hs) at (14.75,.10) {$s$};
+\node[v] (hA) at (13.05,1.25) {$A$};
+\node[v] (hB) at (14.75,1.25) {$B$};
+\node[v] (hC) at (16.45,1.25) {$C$};
+\node[v] (hR) at (13.05,2.60) {$R$};
+\draw[arc] (hs) -- node[lab,left,pos=.6] {$e_a$} (hA);
+\draw[arc] (hs) -- node[lab,right,pos=.55] {$e_b$} (hB);
+\draw[arc] ([yshift=3pt]hB.west) -- node[lab,above] {$e_f$} ([yshift=3pt]hA.east);
+\draw[arc] ([yshift=-3pt]hA.east) -- node[lab,below] {$e_g$} ([yshift=-3pt]hB.west);
+\draw[arc] (hA) -- node[lab,left] {$e_r$} (hR);
+\draw[arc] (hB) -- node[lab,below] {$e_k$} (hC);
+\coordinate (hj) at (14.75,2.30);
+\draw[tl] (hA) -- (hj); \draw[tl] (hC) -- (hj); \fill[ink] (hj) circle (2pt);
+\draw[arc] (hj) -- node[lab,right] {$e_h$} (hB);
+\node[lab,anchor=west] at (15.05,2.55) {AND: $e_h$ needs $A$ and $C$};
+\end{scope}
+\draw[sep] (0,7.15) -- (17.55,7.15);
+% ############################################################## row 2: LocalPrune
+\begin{scope}[yshift=3.72cm]
+\node[panel] at (0,3.10) {(d) Step 1: \textsc{LocalPrune} visits $H(G)$ once per class $X$, never generating $X$ (head splitting)};
+% ---------------- head splitting at B
+\node[sub] at (0,2.72) {visit with $B$ forbidden:};
+\node[v] (ts) at (.35,2.05) {$s$};
+\node[dv] (tB) at (.35,.45) {$B$};
+\node[v] (tA) at (1.85,1.30) {$A$};
+\node[dv] (tC) at (1.85,.45) {$C$};
+\node[term] (tBb) at (4.05,2.05) {$B_b$};
+\node[term] (tBg) at (4.05,1.30) {$B_g$};
+\node[dterm] (tBh) at (4.05,.45) {$B_h$};
+\draw[arc] (ts) -- node[lab,above,pos=.62] {$e_b$} (tBb);
+\draw[arc] (ts) -- node[lab,left,pos=.5] {$e_a$} (tA);
+\draw[arc] (tA) -- node[lab,above] {$e_g$} (tBg);
+\draw[dead] (tB) -- node[lab,below] {$e_k$} (tC);
+\draw[dead] (tB) -- node[lab,right,pos=.3] {$e_f$} (tA);
+\coordinate (tj) at (3.05,.72);
+\draw[tl] (tA) -- (tj);
+\draw[deadtl] (tC) -- (tj);
+\fill[ink!55] (tj) circle (2pt);
+\draw[dead] (tj) -- node[lab,below,pos=.45] {$e_h$} (tBh);
+\node[lab,anchor=west] at (4.40,2.05) {reached: $b$ kept};
+\node[lab,anchor=west] at (4.40,1.30) {reached: $g$ kept};
+\node[lab,anchor=west] at (4.40,.45) {not reached: $h$ is LD};
+\node[lab,text=ink!60,anchor=north] at (.35,.14) {forbidden};
+% ---------------- table of the four visits
+\draw[sep] (6.25,-.10) -- (6.25,2.85);
+\node[sub] at (6.40,2.72) {all four visits ($P_X$: vertices reached):};
+\node[anchor=north west,font=\scriptsize,inner sep=0pt] at (6.45,2.42) {%
+ \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}%
+ \begin{tabular}{@{}cll@{}}
+ \toprule
+ $X$ & $P_X$ & e-nodes $n$ of $X$ with $\ch(n)\subseteq P_X$\\
+ \midrule
+ $R$ & $s,A,B,C$ & $r$\\
+ $A$ & $s,B,C$ & $a$, $f$\\
+ $B$ & $s,A,R$ & $b$, $g$; \ not $h$, as $C\notin P_B$\\
+ $C$ & $s,A,B,R$ & $k$\\
+ \bottomrule
+ \end{tabular}};
+% ---------------- effect on the cycles
+\draw[sep] (12.85,-.10) -- (12.85,2.85);
+\node[sub] at (13.00,2.72) {$D(G_1)$, after deleting $h$:};
+\node[v] (gR) at (13.45,2.12) {$R$};
+\node[v] (gA) at (13.45,1.12) {$A$};
+\node[v] (gB) at (14.90,1.12) {$B$};
+\node[v] (gC) at (16.35,1.12) {$C$};
+\draw[dep] (gR) -- node[lab,left] {$r$} (gA);
+\draw[dep] (gA) to[bend left=30] node[lab,above] {$f$} (gB);
+\draw[dep] (gB) to[bend left=30] node[lab,below] {$g$} (gA);
+\draw[dead] (gB) to[bend left=30] node[lab,above] {$h$} (gC);
+\draw[dep] (gC) to[bend left=30] node[lab,below] {$k$} (gB);
+\node[note=4.6cm] at (13.00,.42) {$B\to C$ lost $h$, its only e-node: $B\rightleftarrows C$ is gone.\\$B\to A$ still has $g$: $A\rightleftarrows B$ remains.};
+\end{scope}
+\draw[sep] (0,3.52) -- (17.55,3.52);
+% ############################################################## row 3: RootPrune and result
+\begin{scope}[yshift=0cm]
+\node[panel] at (0,3.10) {(e) Step 2: \textsc{RootPrune} keeps the arcs on $s$--$R$ hyperpaths};
+\node[v] (es) at (2.10,.10) {$s$};
+\node[v] (eA) at (.40,1.25) {$A$};
+\node[v] (eB) at (2.10,1.25) {$B$};
+\node[v] (eC) at (3.80,1.25) {$C$};
+\node[v] (eR) at (.40,2.60) {$R$};
+\draw[live] (es) -- node[lab,left,pos=.6] {$e_a$} (eA);
+\draw[live] (es) -- node[lab,right,pos=.55] {$e_b$} (eB);
+\draw[live] ([yshift=3pt]eB.west) -- node[lab,above] {$e_f$} ([yshift=3pt]eA.east);
+\draw[dead] ([yshift=-3pt]eA.east) -- node[lab,below] {$e_g$} ([yshift=-3pt]eB.west);
+\draw[live] (eA) -- node[lab,left] {$e_r$} (eR);
+\draw[dead] (eB) -- node[lab,below] {$e_k$} (eC);
+\node[note=4.45cm] at (4.40,2.75) {Thick: the two $s$--$R$ hyperpaths $\{e_a,e_r\}$ and $\{e_b,e_f,e_r\}$, i.e., the legal extractions.};
+\node[note=4.45cm] at (4.40,1.80) {$k(B)$ is RCD: $C$ is unreachable from $R$ in $D(G_1)$.};
+\node[note=4.45cm] at (4.40,1.15) {$g(A)$ is RCD: $e_g$ lies on the $s$--$B$ hyperpath $\{e_a,e_g\}$, but on no $s$--$R$ hyperpath.};
+% ---------------- (f) result
+\draw[sep] (8.95,-.10) -- (8.95,3.25);
+\node[panel] at (9.10,3.10) {(f) Pruned e-graph $G_2$ and $D(G_2)$};
+\draw[class] (9.25,2.15) rectangle (10.50,2.72); \node[cname] at (9.47,2.72) {$R$};
+\draw[class] (9.10,.05) rectangle (10.50,1.62);  \node[cname] at (9.32,1.62) {$A$};
+\draw[class] (11.00,.25) rectangle (11.95,.90); \node[cname] at (11.73,.90) {$B$};
+\node[en] (r2) at (9.88,2.43) {$r(A)$};
+\node[en] (a2) at (9.80,1.27) {$a$};
+\node[en] (f2) at (9.80,.58) {$f(B)$};
+\node[en] (b2) at (11.47,.58) {$b$};
+\draw[dep] (r2.south) -- (9.88,1.62);
+\draw[dep] (f2.east) -- (11.00,.58);
+\node[v] (fR) at (12.85,2.40) {$R$};
+\node[v] (fA) at (12.85,.95) {$A$};
+\node[v] (fB) at (14.30,.95) {$B$};
+\draw[dep] (fR) -- node[lab,left] {$r$} (fA);
+\draw[dep] (fA) -- node[lab,above] {$f$} (fB);
+\node[note=2.85cm] at (14.75,2.75) {Acyclic, so no acyclicity constraint is needed.};
+\node[note=2.85cm] at (14.75,1.85) {Same legal extractions as $G$: $\{r,a\}$ and $\{r,f,b\}$.};
+\node[note=2.85cm] at (14.75,.95) {Both cycles of $G$ were removable.};
+\end{scope}
+\end{tikzpicture}

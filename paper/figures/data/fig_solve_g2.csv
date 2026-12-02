@@ -1,0 +1,5 @@
+family,name,t0,t2
+rover,box_filter_5iteration_egraph.rename.json,0.149020,0.161733
+rover,box_filter_3iteration_egraph.rename.json,0.720636,0.761078
+boolE,mul16_map.rename.json,1.706634,2.087853
+boolE,mul32_map.rename.json,12.846798,8.480813

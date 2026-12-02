@@ -1,0 +1,5 @@
+family,name,seed,hint,status,objective,bound,verified_cost,wall_s
+esyn,i7.rename.json,1,0,OPTIMAL,1897,1897,1897,114.561535
+esyn,i7.rename.json,2,0,OPTIMAL,1897,1897,1897,97.858397
+esyn,i7.rename.json,3,0,OPTIMAL,1897,1897,1897,115.218112
+esyn,i7.rename.json,0,1,OPTIMAL,1897,1897,1897,103.916048

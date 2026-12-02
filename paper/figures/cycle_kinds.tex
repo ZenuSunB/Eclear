@@ -1,0 +1,23 @@
+% Figure: how the three kinds of cycles nest (single column).
+% Global cycles are the cycles of the class dependency graph D(G) read off the e-graph.
+\begin{tikzpicture}[x=1cm,y=1cm,
+ band/.style={draw=ink!80,rounded corners=4pt,line width=.6pt},
+ ttl/.style={anchor=north west,font=\scriptsize,inner sep=1pt},
+ name/.style={font=\footnotesize\bfseries,align=center},
+ info/.style={font=\scriptsize,align=center,text=ink!85},
+ brace/.style={decorate,decoration={brace,amplitude=4pt,mirror},draw=ink!70,line width=.5pt}]
+\draw[band,fill=ink!3]  (0,.55)   rectangle (8.25,3.25);
+\draw[band,fill=ink!9]  (2.75,.67) rectangle (8.13,2.83);
+\draw[band,fill=ink!17] (5.50,.79) rectangle (8.01,2.41);
+\node[ttl] at (.08,3.19) {\textbf{Global cycles}: all cycles of $D(G)$};
+\node[ttl] at (2.83,2.77) {cycles of $D(G_1)$};
+\node[ttl] at (5.58,2.35) {cycles of $D(G_2)=D_\live$};
+\node[name] at (1.37,1.95) {LD-removable};
+\node[info] at (1.37,1.43) {e.g.\ Fig.~\ref{fig:cases}(a)\\removed by \textsc{LocalPrune}};
+\node[name] at (4.12,1.80) {RCD-removable};
+\node[info] at (4.12,1.28) {e.g.\ Fig.~\ref{fig:cases}(b)\\removed by \textsc{RootPrune}};
+\node[name] at (6.75,1.67) {Residual (TCF)};
+\node[info] at (6.75,1.15) {e.g.\ Fig.~\ref{fig:cases}(c)\\kept};
+\draw[brace] (.06,.45) -- (5.44,.45) node[midway,below=4pt,font=\scriptsize] {removable without losing any legal extraction};
+\draw[brace] (5.56,.45) -- (8.19,.45) node[midway,below=4pt,font=\scriptsize] {not removable losslessly};
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+% Coordinates in cm. All semantic distinctions survive monochrome reproduction:
+% e-classes are dashed regions, e-nodes are solid boxes, a deleted e-node is grey and struck through.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ class/.style={draw=ink!75,rounded corners=4pt,line width=.65pt,fill=ink!3,dash pattern=on 3pt off 2pt},
+ en/.style={draw=ink!85,rounded corners=1.5pt,inner xsep=4pt,inner ysep=1.5pt,fill=white,line width=.6pt},
+ dep/.style={-{Stealth[length=4.4pt,width=3.8pt]},draw=ink,line width=.65pt},
+ cname/.style={font=\footnotesize\bfseries,fill=white,inner sep=1pt}]
+\foreach \p/\shift/\rootargs/\kind in {a/0/{A,B}/Local-dead,b/5.64/{B}/Root-context-dead,c/11.28/{A,B}/Residual TCF}{
+\begin{scope}[xshift=\shift cm]
+ \node[font=\small\bfseries,anchor=west] at (0,2.53) {(\p) \kind};
+ \draw[class] (1.78,1.59) rectangle (3.40,2.20);
+ \node[cname] at (2.04,2.20) {$R$};
+ \node[en] (r) at (2.62,1.89) {$r(\rootargs)$};
+ \draw[class] (.03,0) rectangle (2.04,.97);
+ \draw[class] (3.16,0) rectangle (5.17,.97);
+ \node[cname] at (.33,.97) {$A$};
+ \node[cname] at (4.87,.97) {$B$};
+ \def\second{b}\def\first{a}\def\third{c}
+ \ifx\p\second\else \draw[dep] (r.south west) -- (1.12,.97);\fi
+ \draw[dep] (r.south east) -- (4.05,.97);
+ \node[en] at (.49,.30) {$a$};
+ \ifx\p\first\else \node[en] at (4.68,.66) {$b$};\fi
+ \node[en] (g) at (3.72,.29) {$g(A)$};
+ \draw[dep] (g.west) -- (2.04,.29);
+ \ifx\p\third
+   \node[en] (f) at (1.46,.68) {$f(B)$};
+   \draw[dep] (f.east) -- (3.16,.68);
+ \else
+   \node[en,draw=ink!45,text=ink!50] (f) at (1.46,.68) {$f(B)$};
+   \draw[ink,line width=.7pt] (f.south west) -- (f.north east);
+   \draw[dep,dashed] (f.east) -- (3.16,.68);
+ \fi
+ \node[anchor=north,align=center,font=\footnotesize] at (2.60,-.13) {
+ \ifx\p\first $B$ requires $A$ in every realization.\\Choosing $f$ would revisit $A$.\fi
+ \ifx\p\second At $A$, choose $f$ with $b$.\\From $R$, reaching $A$ requires $g$.\fi
+ \ifx\p\third $(f,b)$ requires $A$ before $B$.\\$(a,g)$ requires $B$ before $A$.\fi};
+\end{scope}}
+\end{tikzpicture}

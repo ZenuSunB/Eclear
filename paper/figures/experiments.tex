@@ -1,0 +1,72 @@
+% Figure 4: experiment plots, drawn by pgfplots straight from paper/figures/data/*.csv,
+% which experiments/extraction_study.py writes. Plain black-and-white style:
+% black axes with inward ticks, grey-level bars with thin black outlines, black markers.
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=1.45cm},
+  width=5.6cm, height=4.3cm,
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  axis line style={black, line width=.4pt},
+  tick style={black, line width=.4pt},
+  tick align=inside,
+  major tick length=2.5pt, minor tick length=1.5pt,
+  every axis plot/.append style={line width=.5pt},
+  table/col sep=comma,
+  legend cell align=left,
+]
+% ------------------------------------------------------------------ (a)
+\nextgroupplot[
+  xbar stacked, bar width=5.4pt,
+  xmin=0, xmax=100, xtick={0,20,40,60,80,100},
+  xlabel={classes on cycles (\%)},
+  ytick=data, yticklabels from table={figures/data/fig_cycles.csv}{label},
+  y dir=reverse, enlarge y limits={abs=.6},
+  ytick style={draw=none},
+  legend style={font=\scriptsize, draw=black, line width=.3pt, fill=white,
+                at={(0.5,1.03)}, anchor=south, legend columns=2,
+                /tikz/every even column/.append style={column sep=5pt},
+                inner xsep=2pt, inner ysep=1pt},
+  legend image code/.code={\draw[#1] (0cm,-.06cm) rectangle (.24cm,.1cm);},
+]
+\addplot[fill=black!70, draw=black, line width=.3pt] table[x=ld, y expr=\coordindex] {figures/data/fig_cycles.csv};
+\addplot[fill=black!30, draw=black, line width=.3pt] table[x=rcd, y expr=\coordindex] {figures/data/fig_cycles.csv};
+\addplot[fill=white, draw=black, line width=.3pt] table[x=residual, y expr=\coordindex] {figures/data/fig_cycles.csv};
+\addplot[pattern=north east lines, pattern color=black!70, draw=black, line width=.3pt] table[x=undetermined, y expr=\coordindex] {figures/data/fig_cycles.csv};
+\legend{LD-removable, RCD-removable, residual, undetermined}
+% ------------------------------------------------------------------ (b)
+\nextgroupplot[
+  xmode=log, ymode=log, log basis x=10, log basis y=10,
+  xmin=0.01, xmax=300, ymin=0.01, ymax=300,
+  xtick={0.01,0.1,1,10,100}, ytick={0.01,0.1,1,10,100},
+  xlabel={time on $G$ (s)}, ylabel={time after pruning (s)},
+  ylabel shift=-4pt,
+  legend style={font=\scriptsize, draw=black, line width=.3pt, fill=white,
+                at={(0.03,0.97)}, anchor=north west, inner xsep=2pt, inner ysep=1pt},
+]
+\addplot[black!45, line width=.4pt, forget plot] coordinates {(0.01,0.01) (300,300)};
+\addplot[black!45, densely dotted, line width=.5pt, forget plot] coordinates {(120,0.01) (120,300)};
+\addplot[black!45, densely dotted, line width=.5pt, forget plot] coordinates {(0.01,120) (300,120)};
+\addplot[only marks, mark=*, mark size=1.3pt, mark options={fill=black, draw=black}]
+  table[x=t0, y=t1] {figures/data/fig_solve_g1.csv};
+\addplot[only marks, mark=square, mark size=2pt, mark options={draw=black, line width=.6pt}]
+  table[x=t0, y=t2] {figures/data/fig_solve_g2.csv};
+\legend{$G_1$, $G_2$}
+% ------------------------------------------------------------------ (c)
+\nextgroupplot[
+  xmode=log, ymode=log, log basis x=10, log basis y=10,
+  xlabel={input size $L$}, ylabel={time (s)},
+  ylabel shift=-4pt,
+  legend style={font=\scriptsize, draw=black, line width=.3pt, fill=white,
+                at={(0.03,0.97)}, anchor=north west, inner xsep=2pt, inner ysep=1pt},
+]
+\addplot[only marks, mark=*, mark size=1.2pt, mark options={fill=black, draw=black}]
+  table[x=L, y=scc] {figures/data/fig_scaling.csv};
+\addplot[only marks, mark=o, mark size=1.7pt, mark options={draw=black, line width=.45pt}]
+  table[x=L, y=whole] {figures/data/fig_scaling_whole.csv};
+\legend{SCC-local, whole graph}
+\end{groupplot}
+\node[font=\footnotesize, anchor=north] at ([yshift=-24pt]group c1r1.south) {(a) Classes on cycles by kind};
+\node[font=\footnotesize, anchor=north] at ([yshift=-24pt]group c2r1.south) {(b) Exact extraction time};
+\node[font=\footnotesize, anchor=north] at ([yshift=-24pt]group c3r1.south) {(c) LD removal time};
+\end{tikzpicture}
