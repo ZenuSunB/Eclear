@@ -6,15 +6,16 @@ mode=${1:-quick}
 
 usage() {
     cat <<'USAGE'
-Usage: ./reproduce.sh [quick|tables|paper|pilot|full]
+Usage: ./reproduce.sh [quick|tables|paper|pilot|nasrnn|full]
 
   quick   Run the unit tests and reproduce the 1,062 synthetic checks.
   tables  Regenerate LaTeX fragments and plot data from the recorded CSV files.
   paper   Regenerate the archived figures and compile the paper with TeX Live.
   pilot   Rerun exact extraction and witness checks on the five smallest eligible inputs.
+  nasrnn  Rerun the exact root-context follow-up on the pinned Tensat nasrnn input.
   full    Rerun the synthetic and real-benchmark experiments and regenerate the tables.
 
-Set ECLEAR_DATASET to the prepared XEG dataset for pilot or full.
+Set ECLEAR_DATASET to the prepared XEG dataset for pilot, nasrnn or full.
 Set ECLEAR_OUTPUT to place run directories outside .reproductions/.
 Set PYTHON to select the Python interpreter, or ECLEAR_TEX_IMAGE for a TeX Live Docker image.
 Set ECLEAR_BUILD_PAPER=1 to compile the regenerated paper during a full run.
@@ -27,7 +28,7 @@ if (( $# > 1 )); then
 fi
 case "$mode" in
     -h|--help) usage; exit 0 ;;
-    quick|tables|paper|pilot|full) ;;
+    quick|tables|paper|pilot|nasrnn|full) ;;
     *) usage >&2; exit 2 ;;
 esac
 
@@ -44,7 +45,7 @@ if [[ "$mode" != paper ]]; then
     fi
 fi
 
-if [[ "$mode" == pilot || "$mode" == full ]]; then
+if [[ "$mode" == pilot || "$mode" == nasrnn || "$mode" == full ]]; then
     dataset=${ECLEAR_DATASET:-"$root/dataset"}
     if [[ ! -d "$dataset" ]]; then
         printf 'Set ECLEAR_DATASET to the prepared XEG dataset. See README.md.\n' >&2
@@ -102,6 +103,10 @@ case "$mode" in
     tables) render_tables ;;
     paper) build_paper ;;
     pilot) "$python_bin" -m experiments.extraction_study --pilot ;;
+    nasrnn)
+        "$python_bin" -m experiments.nasrnn_support
+        render_tables
+        ;;
     full)
         "$python_bin" -c 'from experiments.extraction_study import read_benchmarks; read_benchmarks()'
         synthetic_checks
@@ -109,6 +114,7 @@ case "$mode" in
         "$python_bin" -m experiments.extraction_study
         cp -- experiments/extraction.csv experiments/extraction_round1.csv
         "$python_bin" -m experiments.refine_classification
+        "$python_bin" -m experiments.nasrnn_support
         "$python_bin" -m experiments.scaling
         render_tables
         if [[ "${ECLEAR_BUILD_PAPER:-0}" == 1 ]]; then

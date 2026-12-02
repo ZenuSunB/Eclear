@@ -14,7 +14,7 @@ An e-class groups equivalent expressions. During extraction, the solver chooses 
 
 ## Quick start
 
-Use Bash and a 64-bit Python with an OR-Tools 9.12.4544 wheel. The commands below were tested with CPython 3.10 on Linux. The quick run generates its inputs locally.
+Use Bash and a 64-bit Python with the OR-Tools 9.12.4544 and Python-SAT wheels. The commands below were tested with CPython 3.10 on Linux. The quick run generates its inputs locally.
 
 ```bash
 git clone https://github.com/ZenuSunB/Eclear.git
@@ -47,12 +47,12 @@ A cycle that survives both passes is *residual*. Breaking it solely by deleting 
 | Experiment | Result |
 | --- | --- |
 | **Extraction preservation** | The complete sets of legal extractions agreed before and after both passes on all **1,062** generated e-graphs. |
-| **Real benchmark cycles** | Of the **70** cyclic graphs in the 87-graph XEG suite, **11** became acyclic after pruning, **58** had certified residual cycles, and **1** remained unresolved. |
+| **Real benchmark cycles** | Of the **70** cyclic graphs in the 87-graph XEG suite, **12** became acyclic after pruning and **58** had certified residual cycles. |
 | **Exact extraction model size** | Across the 87 XEG graphs, local pruning reduced the number of conditional acyclicity constraints from **2,389,023** to **981,657**, a **58.9%** reduction. |
 
 [![Three plots show the breakdown of cyclic classes by benchmark suite, exact solve times before and after pruning, and local pruning time versus input size.](docs/figures/benchmark-results.png)](paper/figures/experiments.pdf)
 
-*Paper Figure 4. The left panel classifies the e-classes on cycles, including cases left undetermined. The middle panel compares solve time on the original graph with the locally pruned graph G₁ and, where it is acyclic, the fully pruned graph G₂. Dotted lines mark the 120-second limit. The right panel compares the whole-graph and strongly connected component (SCC) implementations of local pruning.*
+*Paper Figure 4. The left panel classifies the e-classes on cycles, with a 72-class uncertainty interval from Tensat `vgg`. The middle panel compares solve time on the original graph with the locally pruned graph G₁ and, where it is acyclic, the fully pruned graph G₂. Dotted lines mark the 120-second limit. The right panel compares the whole-graph and strongly connected component (SCC) implementations of local pruning.*
 
 The effect on solve time varied across inputs. For the 48 cases where CP-SAT reported optimality both before and after local pruning, the median ratio of original to pruned solve time was 1.17. The results come from single runs on a shared machine. The underlying results are in [the generated-graph results](experiments/results.csv), [the extraction study](experiments/extraction.csv), and [the benchmark table data](paper/figures/data/full_table.csv).
 
@@ -64,6 +64,7 @@ The effect on solve time varied across inputs. For the 48 cases where CP-SAT rep
 | `./reproduce.sh tables` | Tables, numeric macros, and plot data from the archived CSVs | `paper/*.tex`, `paper/figures/data/*.csv` |
 | `./reproduce.sh paper` | The manuscript and its vector figures from the archived artifacts | `paper/main.pdf`, `paper/figures/*.pdf` |
 | `./reproduce.sh pilot` | Exact extraction and witness classification on the five smallest solver-eligible XEG inputs | `experiments/extraction_pilot.csv` |
+| `./reproduce.sh nasrnn` | Exact root-context follow-up on the pinned Tensat `nasrnn` graph | `experiments/extraction.csv`, `experiments/provenance/nasrnn-root-support.csv`, regenerated tables |
 | `./reproduce.sh full` | Generated-graph checks, the 87-graph census, exact extraction, follow-up witness classification, and pruning-time measurements | New experimental CSVs, LaTeX fragments, and plot data |
 
 The generated suite includes 5 motivating cases, 33 parameterized graphs, 24 graphs from equality saturation, and 1,000 seeded random graphs. Two independent extraction enumerators and small B-hyperpath checks validate the pruning at the level of individual solutions. The archived generated-graph census records CPython 3.8.20.
@@ -79,12 +80,13 @@ git -C ../XEG checkout --detach FETCH_HEAD
 python ../XEG/scripts/prepare_input.py --dataset ../XEG/dataset
 
 ECLEAR_DATASET=../XEG/dataset ./reproduce.sh pilot
+ECLEAR_DATASET=../XEG/dataset ./reproduce.sh nasrnn
 ECLEAR_DATASET=../XEG/dataset ./reproduce.sh full
 ```
 
-Both modes check the family names, filenames, and byte sizes against the archived census and read the inputs in place. The full run can take several hours. The census uses up to six processes and allows 30 minutes per input. Each exact extraction uses six CP-SAT workers, seed 0, and a 120-second limit. In the solver subset, initial root-context classification samples 64 orders and allows up to 600 seconds per graph. The follow-up uses 256 orders and allows up to an hour per graph with unresolved cyclic-class bounds. The whole-graph local pruning comparison allows 600 seconds per eligible input.
+The pilot and full runs check the family names, filenames, and byte sizes against the archived census and read the inputs in place. The full run can take several hours. The census uses up to six processes and allows 30 minutes per input. Each exact extraction uses six CP-SAT workers, seed 0, and a 120-second limit. In the solver subset, initial root-context classification samples 64 orders and allows up to 600 seconds per graph. The first follow-up uses 256 orders and allows up to an hour per graph with unresolved cyclic-class bounds. The targeted `nasrnn` run checks the input SHA-256 and computes exact root support by contracting forced choices and testing the remaining e-nodes with SAT. It certifies 3,120 root-context-dead e-nodes and an acyclic graph on the 54,080 root-live e-nodes. The whole-graph local pruning comparison allows 600 seconds per eligible input.
 
-The archived [initial extraction results](experiments/extraction_round1.csv) and [follow-up results](experiments/extraction.csv) preserve the measurements used in the paper. New runs may differ in timing, solver status near a time limit, and the set of cases selected for follow-up. The checks for the reported E-Syn `i7` optimum discrepancy are recorded in [the solver reruns CSV](experiments/provenance/i7-reruns.csv).
+The archived [initial extraction results](experiments/extraction_round1.csv), [follow-up results](experiments/extraction.csv), and [`nasrnn` support check](experiments/provenance/nasrnn-root-support.csv) preserve the measurements used in the paper. New runs may differ in timing, solver status near a time limit, and the set of cases selected for follow-up. The checks for the reported E-Syn `i7` optimum discrepancy are recorded in [the solver reruns CSV](experiments/provenance/i7-reruns.csv).
 
 ### Build the manuscript
 

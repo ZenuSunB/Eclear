@@ -113,7 +113,7 @@ def verify_previous(meta, local, classification):
 def record_classification(row, f, *, do_solve, deleted):
     row.update(f_live=len(f.live), f_rcd_unreach=len(f.rcd_unreach),
                f_rcd_context=len(f.rcd_context), f_unknown=len(f.unknown),
-               f_exact=int(do_solve and f.exact), f_p2_live=f.p2_live,
+               f_exact=int(f.exact), f_p2_live=f.p2_live,
                f_p3_live=f.p3_live, f_cp_calls=f.cp_calls, f_s=f"{f.wall_s:.6f}")
     for prefix, values in (("res_lb_", f.res_lb), ("res_ub_", f.res_ub)):
         row.update({prefix + key: value for key, value in zip(("scc", "classes", "max"), values)})

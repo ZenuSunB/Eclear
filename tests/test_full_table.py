@@ -1,9 +1,22 @@
 import unittest
 
+from experiments.cases import named_cases
+from experiments.extraction_study import record_classification
 from experiments.full_table import full_row, short_name
+from src.semantic_pruning import prune_local_scc
+from src.witness_fast import classify_root_live
 
 
 class FullTable(unittest.TestCase):
+    def test_witness_only_result_can_be_exact(self):
+        local = prune_local_scc(named_cases()["Residual cycle"])
+        result = classify_root_live(local, p2_only=True)
+        self.assertTrue(result.exact)
+        row = {}
+        record_classification(row, result, do_solve=False, deleted=set())
+        self.assertEqual(row["f_exact"], 1)
+        self.assertEqual(row["f_unknown"], 0)
+
     def test_short_names(self):
         cases = [
             ("boolE", "mul16_map", "mul16map"),

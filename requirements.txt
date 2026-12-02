@@ -1,1 +1,2 @@
 ortools==9.12.4544
+python-sat==1.9.dev25

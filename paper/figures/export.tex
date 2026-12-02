@@ -11,7 +11,6 @@
     \externaldocument[figure-export-]{figure-labels}
     \usepackage[active,tightpage]{preview}
     \setlength{\PreviewBorder}{0pt}
-    \PreviewEnvironment{tikzpicture}
   \fi
 }
 \newcommand{\paperfigure}[1]{%
@@ -19,7 +18,11 @@
   \ifdefined\CropPaperFigures
     \let\originalfigureref\ref
     \renewcommand{\ref}[1]{\originalfigureref*{figure-export-##1}}%
+    \begin{preview}
+      \input{figures/#1}%
+    \end{preview}
+  \else
+    \input{figures/#1}%
   \fi
-  \input{figures/#1}%
   \endgroup}
 \input{main.tex}

@@ -16,6 +16,7 @@
 \algrenewcommand\algorithmicindent{1em}
 \renewcommand{\topfraction}{.9}\renewcommand{\dbltopfraction}{.95}\renewcommand{\textfraction}{.06}
 \renewcommand{\floatpagefraction}{.85}\renewcommand{\dblfloatpagefraction}{.85}
+\setlength{\emergencystretch}{1em}
 
 \theoremstyle{acmplain}
 \newtheorem{theorem}{Theorem}
@@ -27,59 +28,48 @@
 
 % Numbers in the text come from the scripts in experiments/.
 \input{results_summary}
-% Experiment numbers not yet generated print as [?] (Table inputs are guarded too).
-\newcommand{\pending}{\textbf{[?]}}
-\IfFileExists{extraction_table.tex}{\def\extractionrows{\tableinput extraction_table.tex}}{\def\extractionrows{\pending&&&&&&&&&\\}}
-\providecommand{\FCyclicGraphs}{\pending}
-\providecommand{\FExactGraphs}{\pending}
-\providecommand{\FMedianSeconds}{\pending}
-\providecommand{\FPtwoShare}{\pending}
-\providecommand{\FRemovablePercent}{\pending}
-\providecommand{\FResLBPercent}{\pending}
-\providecommand{\FResUBPercent}{\pending}
-\providecommand{\FTCFCertified}{\pending}
-\providecommand{\FamilyGraphCount}{\pending}
-\providecommand{\XAcycReduction}{\pending}
-\providecommand{\XAcycTotalOne}{\pending}
-\providecommand{\XAcycTotalZero}{\pending}
-\providecommand{\XBaseComparable}{\pending}
-\providecommand{\XBaseDeletedLive}{\pending}
-\providecommand{\XBaseDeletedLiveGraphs}{\pending}
-\providecommand{\XBaseGapGraphs}{\pending}
-\providecommand{\XBaseMaxGap}{\pending}
-\providecommand{\XBoolEMulName}{\pending}
-\providecommand{\XBoolEMulStatusZero}{\pending}
-\providecommand{\XBoolEMulTimeOne}{\pending}
-\providecommand{\XBoolEMulTimeTwo}{\pending}
-\providecommand{\XBoolEMulTimeZero}{\pending}
-\providecommand{\XBothOpt}{\pending}
-\providecommand{\XEOneOpt}{\pending}
-\providecommand{\XEZeroOpt}{\pending}
-\providecommand{\XLossyMaxGap}{\pending}
-\providecommand{\XLossyOptLostPercent}{\pending}
-\providecommand{\XLossySmallGraphs}{\pending}
-\providecommand{\XLossySolKeptPercent}{\pending}
-\providecommand{\XOnlyOneOpt}{\pending}
-\providecommand{\XOnlyZeroOpt}{\pending}
-\providecommand{\XOptEqualPairs}{\pending}
-\providecommand{\XScaleMaxRatio}{\pending}
-\providecommand{\XScaleWholeTimeout}{\pending}
-\providecommand{\XSolveCount}{\pending}
-\providecommand{\XSpeedupMedian}{\pending}
-\providecommand{\XUptime}{\pending}
-\providecommand{\XOptMismatchDetail}{\pending}
-\providecommand{\XOptMismatchName}{\pending}
-\providecommand{\XBaseInfeasibleList}{\pending}
-\providecommand{\XBaseInfeasible}{\pending}
-\providecommand{\FullRCDExact}{\pending}
-\providecommand{\FullCyclicMedianReduction}{\pending}
-\providecommand{\FullMaxReductionName}{\pending}
-\providecommand{\FullMaxReduction}{\pending}
-\providecommand{\FullMedianReduction}{\pending}
-\providecommand{\FullUnknown}{\pending}
-\providecommand{\FullResidualCertified}{\pending}
-\providecommand{\FullAcyclicAfterLD}{\pending}
-\providecommand{\FullAcyclicAfter}{\pending}
+% ==================================================
+% Formal statements and theorem boxes
+% ==================================================
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Definitions: subtle left vertical rule
+\newtcolorbox{formaldefinition}{
+    enhanced,
+    breakable,
+    colback=white,
+    frame hidden,
+    borderline west={0.7pt}{0pt}{black!55},
+    sharp corners,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=6pt,
+    right=3pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=5pt,
+    after skip=5pt,
+    width=\linewidth
+}
+
+% Theorems and corollaries: full rectangular frame
+\newtcolorbox{formalresult}{
+    enhanced,
+    breakable,
+    colback=white,
+    colframe=black,
+    boxrule=0.5pt,
+    sharp corners,
+    boxsep=0pt,
+    left=5pt,
+    right=5pt,
+    top=3pt,
+    bottom=3pt,
+    before skip=6pt,
+    after skip=6pt,
+    width=\linewidth
+}
 
 \begin{document}
 \title[Not All E-Graph Cycles Are Equal]{Not All E-Graph Cycles Are Equal: Identifying Removable Cycles for Extraction}
@@ -120,7 +110,7 @@
 \renewcommand{\shortauthors}{Sun et al.}
 
 \begin{abstract}
-E-graph extraction must return an acyclic program, yet saturated e-graphs are full of cycles. Exact extractors pay for them with acyclicity constraints, and fast extractors cut them away beforehand, which can discard the optimal directed acyclic graph (DAG). We show that not all e-graph cycles are equal. Some cycles pass through e-nodes that no legal extraction can use, either at all (local-dead) or in the context that the root provides (root-context-dead); deleting these e-nodes removes the cycles without losing any solution. The remaining cycles record a genuine freedom of different legal extractions to order the same classes differently, and every deletion that breaks them loses a solution. We make this distinction precise by modelling an e-graph as a labelled directed B-hypergraph, in which legal DAG extractions are exactly the inclusion-minimal B-hyperpaths and the two kinds of dead e-nodes are the complements of two hypernetworks. Published hypernetwork algorithms therefore remove every removable cycle: local-dead e-nodes in polynomial time, and root-context-dead e-nodes in linear time on acyclic e-graphs, while the general case is NP-hard. Exhaustive checks on \SmallGraphCount{} small e-graphs confirm that no solution is lost. On the \BenchTotal{} e-graphs used to evaluate the XEG extractor, exact pruning removes \BenchLDPercent\% of the e-nodes and makes \BenchLevelizable{} of the \BenchCyclic{} cyclic e-graphs acyclic without loss.
+E-graph extraction requires an acyclic program, yet equality saturation naturally introduces cycles. Existing extractors either enforce acyclicity at additional solving cost or break cycles heuristically, potentially discarding optimal solutions. We show that \emph{not all e-graph cycles are equal}. Some cycles can be eliminated losslessly by removing e-nodes that are intrinsically unrealizable (\emph{local-dead}) or cannot participate in any legal extraction of the designated root (\emph{root-context-dead}). The remaining cycles encode incompatible dependency orders among individually legal extractions, a property we call \emph{topological choice freedom}. Breaking any such residual cycle through e-node deletion necessarily sacrifices a legal extraction. We formalize this distinction by establishing a bijection between legal DAG extractions and inclusion-minimal B-hyperpaths in a directed B-hypergraph, reducing dead-node identification to established hypernetwork problems. Local-dead e-nodes can be identified in polynomial time, while exact root-context analysis takes linear time on acyclic e-graphs but is NP-hard in general. Exhaustive validation on \SmallGraphCount{} small e-graphs confirms that semantic pruning preserves every legal extraction. Across the \BenchTotal{} real e-graphs from the XEG evaluation, local-dead removal eliminates \BenchLDPercent\% of all e-nodes, and lossless pruning makes \FullAcyclicAfter{} of the \BenchCyclic{} cyclic e-graphs entirely acyclic. Our implementation is publicly available at \url{https://github.com/ZenuSunB/Eclear}.
 \end{abstract}
 
 \begin{CCSXML}
@@ -138,170 +128,339 @@ E-graph extraction must return an acyclic program, yet saturated e-graphs are fu
 \begin{figure*}[t]
 \centering
 \paperfigure{semantic_cycles}
-\caption{The same projected cycle $A\rightleftarrows B$ carries three different meanings for extraction. (a) Local-dead (LD): no legal extraction contains $f(B)$, even with $A$ as the root. (b) Root-context-dead (RCD): $f(B)$ is extractable with $A$ as the root, but not from $R$. (c) Residual cycle: all e-nodes are used, and two legal extractions order $A$ and $B$ oppositely (topological choice freedom, TCF). Dashed regions are e-classes, solid boxes are e-nodes, and arrows point from an e-node to the classes it needs; a grey, struck-through e-node is deleted. With $f(B)=B\div3$ and $g(A)=A\cdot3$, cancellation $(x\cdot c)\div c\to x$ produces (a) with $a=y$, and constant folding produces (b), whose only output is $B$, and (c), both with $a=2$ and $b=6$.}
-\Description{Three panels, each with a dashed root class R above two dashed classes A and B that depend on each other; e-nodes are solid boxes. In panel (a) the e-node f(B) of A is grey and struck through because the only e-node of B needs A. In panel (b) the root uses only B, and f(B) is grey and struck through. In panel (c) nothing is struck through, and two legal extractions use the two arrows in opposite directions.}
+\caption{Three meanings of the same projected cycle
+$A\rightleftarrows B$.
+(a) LD: $f(B)$ cannot occur in any legal extraction.
+(b) RCD: $f(B)$ is locally extractable but unusable from $R$.
+(c) Residual: legal extractions admit opposing dependency
+orders (TCF). Dashed boxes denote e-classes, solid boxes
+denote e-nodes, and struck-through nodes are pruned.}
+\Description{Three e-graphs with the same class-level cycle
+between A and B. The first two contain a removable e-node
+f(B), while the third admits legal extractions with
+opposite dependency directions.}
 \label{fig:cases}
 \end{figure*}
 
 \section{Introduction}
-Equality saturation~\cite{tate,egg} grows an e-graph that represents many equivalent programs at once: each \emph{e-class} collects equivalent terms, and each \emph{e-node} applies an operator to child e-classes. \emph{Extraction} then picks one e-node in every e-class that the chosen program needs. Under the widely used DAG cost model, a shared subterm is paid for once, the extracted program is a directed acyclic graph (DAG), and the selected dependencies must therefore be acyclic~\cite{tensat,sun,xeg}. Saturated e-graphs, however, are full of cycles: a rewrite as innocent as $x\cdot1\to x$ already puts the e-node $x\cdot1$ into the e-class of $x$.
 
-Cycles make exact DAG extraction expensive. The problem is NP-hard and hard to approximate~\cite{goharshady}, and exact methods must exclude cyclic selections explicitly, with order variables or with constraints on enumerated cycles, whose number can grow exponentially~\cite{tensat,he,smoothe,xeg}. Fast extractors instead cut cycles before or during solving~\cite{tensat,xeg,cristal}, and this is lossy: removing cycles shrinks the feasible space~\cite{smoothe}, and XEG's ILP finds better solutions on some benchmark families without its acyclic restricted search space, because the restriction removes e-nodes that introduce cycles~\cite{xeg}. Lossless preprocessing, in turn, consists of local rules~\cite{hansen,sun} (Sec.~\ref{sec:bg-cycles}). An extractor today must either pay for every cycle or risk losing the optimum.
+Equality saturation~\cite{tate,egg} explores equivalent programs by representing them compactly in an e-graph, where each \emph{e-class} collects equivalent terms and each \emph{e-node} represents an operator applied to child e-classes. \emph{Extraction} selects one e-node from each e-class needed to construct an output program. Under the widely used DAG cost model, shared subterms are paid for only once, and the selected dependencies must form a directed acyclic graph (DAG)~\cite{tensat,sun,xeg}. The e-graph itself, however, need not be acyclic. Cycles arise naturally during equality saturation: even a simple identity rewrite such as $x\cdot1\to x$ creates a self-dependency when the two terms are merged into the same e-class.
 
-We therefore ask a question that is independent of solvers and cost models: \emph{which cycles can be removed without losing any legal extraction, and which cannot?} The class dependency graph, with an edge $A\to B$ whenever some e-node of $A$ uses $B$, cannot answer it, because it forgets both the alternatives within a class (OR) and the children that an e-node needs together (AND). Fig.~\ref{fig:cases} shows three e-graphs whose class dependency graphs have the same cycle $A\rightleftarrows B$, yet the cycle means something different in each. In (a), $f(B)$ can never be extracted, since $B$ can only be computed from $A$. We call such an e-node \emph{local-dead} (LD): no legal extraction contains it, even when its own class is the root. In (b), $f(B)$ is extractable when $A$ is the root, but the root $R$ reaches $A$ only through $g(A)$, with which $f(B)$ would close a cycle. We call such an e-node \emph{root-context-dead} (RCD): it is realizable, but in no context that $R$ provides. In (c), every e-node belongs to some legal extraction, but $\{r,f,b\}$ and $\{r,a,g\}$ order $A$ and $B$ oppositely. We call such a cycle \emph{residual} and say that the e-graph has \emph{topological choice freedom} (TCF). Deleting the dead e-node removes the cycles of (a) and (b) without losing anything, whereas every deletion that breaks the cycle of (c) loses a legal extraction, possibly the optimal one.
+Cycles complicate exact DAG extraction, which is already NP-hard and hard to approximate~\cite{goharshady}. Exact extractors enforce acyclicity through topological order variables or explicit constraints on cycles, whose number can grow exponentially~\cite{tensat,he,smoothe,xeg}. To reduce this overhead, several extractors restrict the search space by breaking cycles before or during solving~\cite{tensat,xeg,cristal}. Such restrictions can be lossy~\cite{smoothe}: for example, XEG reports better solutions on some benchmark families when its acyclic search-space restriction is disabled, because the restriction eliminates potentially useful e-nodes~\cite{xeg}. Existing lossless preprocessing techniques, on the other hand, largely rely on local simplification rules~\cite{hansen,sun} (Sec.~\ref{sec:bg-cycles}). An extractor today must either pay for every cycle or risk losing the optimum.
 
-To identify the removable cycles exactly, we model an e-graph as a directed B-hypergraph~\cite{gallo}, whose \emph{hyperarcs} lead from a set of tail vertices to a single head. Each e-node becomes a hyperarc from its child classes to its own class, so AND is the tail of one hyperarc and OR is the choice among the hyperarcs that enter a class. A \emph{B-hyperpath} derives a vertex from a source by firing hyperarcs whose tails are already derived, and it is acyclic by construction~\cite{pret}. We show that legal extractions are exactly the inclusion-minimal B-hyperpaths from the source to the root. An e-node is therefore usable iff its hyperarc lies in a \emph{hypernetwork}, a union of hyperpaths~\cite{vol}, and the LD and RCD e-nodes are exactly the complements of two hypernetworks, which Pretolani's algorithms compute~\cite{pret}. Once all dead e-nodes are deleted, every remaining cycle is residual, and only these cycles require acyclicity constraints. Our contributions are:
+We therefore ask a fundamental question independent of solvers and cost models: \emph{which cycles can be removed without losing any legal extraction, and which encode choices that must be preserved?} Our key observation is that \emph{not all e-graph cycles are semantically equivalent}. The class dependency graph, which contains an edge $A\to B$ whenever some e-node in $A$ depends on $B$, captures potential dependencies but loses both the alternatives within an e-class (OR) and the simultaneous dependencies of an e-node (AND). Consequently, topologically identical cycles can have fundamentally different implications for extraction.
+
+Fig.~\ref{fig:cases} illustrates this distinction through three e-graphs containing the same class cycle $A\rightleftarrows B$. In (a), selecting $f(B)$ inevitably creates a cycle because $B$ can only be computed from $A$. We call such an e-node \emph{local-dead} (LD): it cannot belong to any legal extraction, even when its own e-class is the root. In (b), $f(B)$ is locally realizable, but reaching its e-class from the designated root $R$ requires selecting $g(A)$, which conflicts with $f(B)$. We call such an e-node \emph{root-context-dead} (RCD): it is locally realizable but cannot participate in any legal extraction of the designated root. In (c), every e-node belongs to some legal extraction, yet the two extractions $\{r,f,b\}$ and $\{r,a,g\}$ impose opposite dependency orders on $A$ and $B$. The cycle therefore encodes incompatible but individually legal computational structures, a property we call \emph{topological choice freedom} (TCF). We call cycles that survive the removal of all dead e-nodes \emph{residual cycles}. While the cycles in (a) and (b) can be eliminated without losing any legal extraction, breaking the residual cycle in (c) by deleting e-nodes necessarily sacrifices at least one legal solution.
+
+To distinguish these cases systematically, we draw on established directed hypergraph theory. We model an e-graph as a directed B-hypergraph~\cite{gallo}, where each e-node corresponds to a hyperarc from its child e-classes to its owning e-class. The tail of a hyperarc captures the AND semantics of an e-node, while alternative hyperarcs entering the same vertex capture the OR semantics of an e-class. We establish a correspondence between legal DAG extractions and inclusion-minimal B-hyperpaths from a virtual source to the designated root. This correspondence enables us to leverage \emph{hypernetworks}~\cite{vol,pret}, which aggregate hyperpaths, to characterize exactly which e-nodes can participate in legal extractions. In particular, LD e-nodes are precisely those excluded from the source hypernetwork, while RCD e-nodes are those retained in the source hypernetwork but excluded from the source-to-root hypernetwork. Removing these dead e-nodes preserves the entire legal extraction space, leaving only residual cycles that encode genuine topological choices.
+
+Our contributions are:
 \begin{itemize}
-\item \emph{Not all cycles are equal.} We trace how saturation creates cycles and classify them as LD-removable, RCD-removable or residual; only residual cycles cannot be deleted without losing a legal extraction (Sec.~\ref{sec:model}).
-\item \emph{A B-hyperpath model with exact algorithms.} Legal extractions are exactly the minimal B-hyperpaths, so published hypernetwork algorithms remove all removable cycles: LD e-nodes in $O(|C|L)$ time and RCD e-nodes in $O(L)$ time on acyclic e-graphs; the general case is NP-hard (Secs.~\ref{sec:model} and~\ref{sec:alg}).
-\item \emph{Experiments.} Exhaustive checks on \SmallGraphCount{} small e-graphs confirm that pruning keeps every legal extraction; on the \BenchTotal{} e-graphs used to evaluate XEG, we measure where cycles come from, how many are removable, and what lossless pruning and lossy cycle breaking do to exact extraction (Sec.~\ref{sec:exp}).
+    \item \emph{Semantic cycle classification.} We distinguish LD-removable, RCD-removable, and residual cycles, establishing when lossless cycle removal is possible (Sec.~\ref{sec:model}).
+
+    \item \emph{B-hyperpath modeling and exact pruning.} We connect legal extractions to B-hyperpaths and leverage hypernetwork theory to identify LD e-nodes in $O(|C|L)$ time and RCD e-nodes in $O(L)$ time on acyclic graphs, with NP-hardness in the general root-context case (Secs.~\ref{sec:model} and~\ref{sec:alg}).
+
+    \item \emph{Experimental evaluation.} We verify losslessness on \SmallGraphCount{} small e-graphs and evaluate cycle origins, removability, and extraction performance on \BenchTotal{} XEG benchmarks (Sec.~\ref{sec:exp}).
 \end{itemize}
 
 \section{Background}\label{sec:background}
 \subsection{Cycles in E-Graph Extraction}\label{sec:bg-cycles}
-Every extractor must return an acyclic selection. Existing extractors either pay for every cycle or remove cycles at the risk of losing the optimum, and a few apply lossless local rules.
 
-\textbf{Exact extraction.} Exact extractors encode acyclicity in their model. The standard integer linear program has a Boolean variable per e-node, closure constraints that a selected e-node selects an e-node in each child class, and one integer order variable per class with $t_A<t_B$ whenever a selected e-node of $A$ uses $B$; Tensat and e-boost solve this formulation~\cite{tensat,eboost}. He et~al.\ instead forbid the edges of enumerated cycles in MaxSAT and ILP encodings~\cite{he}, but the number of cycles can grow exponentially, and enumerating them can take hours on large e-graphs~\cite{xeg}. The faster-ILP extractor of extraction-gym blocks only the cycles that appear in the solver's solutions and re-solves~\cite{hansen}, SmoothE adds an acyclicity penalty, decomposed by SCC, to its continuous relaxation~\cite{smoothe}, and the treewidth-based dynamic program of Sun et~al.\ keeps acyclicity in its states~\cite{sun}. These methods lose nothing, but they pay for every cycle in model size and solving time, including the cycles that no legal extraction can use.
+Existing extractors handle cycles through explicit acyclicity constraints, heuristic cycle removal, or lossless simplification.
 
-\textbf{Cycle removal before solving.} Fast extractors remove cycles before or while solving. Greedy bottom-up extraction under tree costs never selects a cycle when costs are positive, but it ignores sharing~\cite{egg,xeg}, and e-boost's DAG-aware heuristic discards candidates whose children close a cycle~\cite{eboost}. Tensat filters rewrites that would close a cycle during saturation and then removes one e-node per remaining cycle~\cite{tensat}. XEG grows an acyclic search space around a greedy tree by levelization and reverts e-nodes that close cycles, so that its ILP needs no acyclicity constraint~\cite{xeg}, and CRISTAL drops choices that create cyclic dependencies in choice networks for technology mapping~\cite{cristal}. These methods are fast, but the deleted e-nodes may belong to legal extractions: removing cycles shrinks the feasible space~\cite{smoothe}, and XEG reports benchmark families on which its ILP finds better solutions without the restricted space~\cite{xeg}.
+\textbf{Enforcing acyclicity.} Exact extractors typically introduce Boolean e-node selection variables and integer e-class order variables, requiring $t_A<t_B$ whenever a selected e-node of $A$ uses $B$~\cite{tensat,eboost}. He et~al.\ instead forbid simultaneous selections forming a cycle~\cite{he}, but the number of cycles can grow exponentially, and their enumeration can take hours~\cite{xeg}. Other approaches block cycles incrementally~\cite{hansen}, maintain acyclicity in treewidth-based dynamic programming~\cite{sun}, or penalize cyclic dependencies in continuous relaxation~\cite{smoothe}. These approaches generally do not distinguish removable cycles from those encoding genuine extraction choices.
 
-\textbf{Lossless simplification.} Some simplifications delete e-nodes without losing any solution. extraction-gym removes e-nodes whose child is their own class or the sole root class, e-nodes with an empty child class, and unreachable classes~\cite{hansen}, and Sun et~al.\ remove unreachable vertices and ``lone OR loops'' of their circuit view~\cite[Sec.~4]{sun}. Each rule is a sufficient condition for an unusable e-node, but none of them, and none of the methods above, asks which cycles can actually occur in competing legal extractions; all treat every cycle alike.
+\textbf{Heuristic cycle removal.} Greedy tree extraction avoids cycles under positive costs but ignores sharing~\cite{egg,xeg}, while e-boost rejects cyclic candidates~\cite{eboost}. Tensat filters cyclic rewrites and breaks remaining cycles~\cite{tensat}. XEG constructs an acyclic search space around a greedy solution, eliminating acyclicity constraints in its ILP~\cite{xeg}. Similarly, CRISTAL removes cyclic choices in technology mapping~\cite{cristal}. Such restrictions improve efficiency but may exclude legal, potentially optimal extractions~\cite{smoothe,xeg}.
+
+\textbf{Lossless simplification.} Extraction-gym removes e-nodes that depend on themselves, on the sole root, or on empty classes. It also removes unreachable classes~\cite{hansen}. Sun et~al.\ remove unreachable vertices and ``lone OR loops'' in their circuit representation~\cite[Sec.~4]{sun}. These rules identify specific unusable structures but do not fully characterize which e-nodes can participate in legal extractions.
+
+This motivates a semantic analysis of cycles based on e-node participation in legal extractions rather than cyclic dependencies alone.
 
 \subsection{Directed B-Hypergraphs}\label{sec:bg-hyper}
-To tell cycles apart, one has to reason about legal extractions, and the class dependency graph cannot support this because it loses the AND/OR structure of an e-graph. That structure is precisely the one of a directed B-hypergraph~\cite{gallo}. A B-hypergraph has hyperarcs $e=(T_e,h_e)$ from a nonempty tail set $T_e$ to a single head $h_e\notin T_e$. A hyperarc fires only once its whole tail has been derived, just as an e-node can be computed only once all its children are, and a vertex is derived as soon as any one of its incoming hyperarcs fires, just as a class needs only one of its e-nodes. Formally, in a sub-hypergraph $H'$, the vertices \emph{B-connected} to a source $s$ form the least set that contains $s$ and the head of every arc of $H'$ whose tail it contains~\cite{gallo}, and an $s$--$d$ \emph{B-hyperpath} is an inclusion-minimal sub-hypergraph in which $d$ is B-connected to $s$~\cite[Def.~2]{pret}. Because B-connection is a least fixed point, a hyperpath is acyclic and derives every vertex by exactly one arc~\cite[Property~2]{pret}; it reads like a legal extraction whose leaves are fed by the source. Which arcs lie on some hyperpath is answered by hypernetworks: the \emph{$s$-hypernetwork} $H_s$ unites all hyperpaths from $s$, and the \emph{$(s,d)$-hypernetwork} $H_{s,d}$ all $s$--$d$ hyperpaths~\cite{vol},~\cite[Def.~3]{pret}. Pretolani computes $H_s$ with one linear-time B-visit per vertex by head splitting, computes $H_{s,d}$ in linear time on acyclic hypergraphs, and shows that $H_{s,d}$ is NP-hard to compute in general~\cite{pret}. Sec.~\ref{sec:hyper} makes this correspondence exact, so that these results classify the e-nodes, and thereby the cycles, of an e-graph. Other semantic views fit the question less well: read as a tree automaton~\cite{suciu}, a cycle may denote infinitely many terms, and in the circuit view of Sun et~al.~\cite{sun}, cyclic selections are minimal as well and must be excluded separately.
 
-\section{Problem Modeling and Formalization}\label{sec:model}
-We fix the extraction semantics and locate where cycles come from (Sec.~\ref{sec:semantics}), classify cycles by their effect on extraction (Sec.~\ref{sec:kinds}), and cast the classification as a hypernetwork problem (Sec.~\ref{sec:hyper}).
+\textbf{Representing AND/OR dependencies.} The class dependency graph loses the AND/OR structure of an e-graph. A directed B-hypergraph~\cite{gallo} preserves this structure through hyperarcs $e=(T_e,h_e)$, each connecting a nonempty tail set $T_e$ to a single head $h_e\notin T_e$. For example, e-nodes $f(B,C)$ and $g(D)$ in class $A$ correspond to hyperarcs $\{B,C\}\to A$ and $\{D\}\to A$. Each tail represents an AND dependency, while alternative hyperarcs entering the same vertex represent an OR choice.
 
-\subsection{Extraction and Cycles}\label{sec:semantics}
+\textbf{B-connectivity and B-hyperpaths.} A hyperarc derives its head once all its tail vertices have been derived. The vertices \emph{B-connected} to a source $s$ form the least fixed point of this process~\cite{gallo}. An $s$--$d$ \emph{B-hyperpath} is an inclusion-minimal sub-hypergraph in which $d$ is B-connected to $s$~\cite[Def.~2]{pret}. Such a hyperpath is acyclic and derives each non-source vertex through exactly one hyperarc~\cite[Property~2]{pret}, matching the single-choice, dependency-closed, and acyclic requirements of DAG extraction. A virtual source supplies the leaf e-nodes.
+
+\textbf{Hypernetworks.} A \emph{hypernetwork} is the union of hyperpaths~\cite{vol}. The $s$-hypernetwork $H_s$ contains all hyperpaths originating from $s$, while the $(s,d)$-hypernetwork $H_{s,d}$ contains all $s$--$d$ hyperpaths~\cite[Def.~3]{pret}. Although individual hyperpaths are acyclic, their union may contain cycles, capturing incompatible dependency choices across valid derivations.
+
+Pretolani~\cite{pret} computes $H_s$ via head splitting and B-connectivity analysis, and $H_{s,d}$ in linear time on acyclic hypergraphs; computing the latter is NP-hard in general. Sec.~\ref{sec:hyper} establishes the correspondence between DAG extractions and B-hyperpaths, enabling these results to characterize dead e-nodes and removable cycles.
+
+\section{Semantic Cycle Analysis}\label{sec:model}
+
+Cycle removability is a property of the extraction space, not of the cycle topology alone. We first explain how cycles arise during saturation, then characterize which cycles can be removed without losing legal extractions, and finally reduce their identification to a hypernetwork problem.
+
+\subsection{Extraction Semantics and Cycle Origins}\label{sec:semantics}
+
+\textbf{Extraction semantics.} A finite e-graph is represented by
+\[
+G=(C,N,\owner,\ch),
+\]
+where $C$ is the set of e-classes and $N$ is the set of labelled e-nodes. Each e-node $n$ belongs to class $\owner(n)$ and has ordered child classes $\ch(n)$. We assume a designated root class $R$. Multiple outputs are represented by a fresh root with a single e-node whose children are all output classes.
+
+For an e-node selection $S\subseteq N$, let $C_S=\{\owner(n):n\in S\}$ denote its used classes. When all children belong to $C_S$, its dependency graph $D_S$ has vertex set $C_S$ and an edge $\owner(n)\to B$ for every $n\in S$ and $B\in\ch(n)$.
+
+\begin{formaldefinition}
+\begin{definition}[Legal extraction]\label{def:extraction}
+A selection $S\subseteq N$ is a \emph{legal extraction} for class $X$ if (i)~it selects exactly one e-node per used class; (ii)~all children of selected e-nodes belong to $C_S$; (iii)~$X\in C_S$ and every used class is reachable from $X$ in $D_S$; and (iv)~$D_S$ is acyclic. We denote the set of legal extractions for $X$ by $\Sol_X(G)$.
+\end{definition}
+\end{formaldefinition}
+
+These conditions ensure that shared classes have a consistent implementation, all required dependencies are satisfied, and the extracted program is a rooted DAG.
+
+\textbf{Potential dependencies and cycle origins.} Unlike an individual extraction, the \emph{class dependency graph} $D(G)$ contains an edge $A\to B$ whenever any e-node of $A$ uses $B$. It therefore represents potential rather than necessarily realizable dependencies. Throughout this paper, a cycle of an e-graph refers to a simple directed cycle in $D(G)$.
+
+Under standard e-graph construction, adding a new e-node to a fresh class cannot create a cycle, as the new class has no incoming dependencies. Cycles instead arise through class merging: identifying the endpoints of a dependency path closes that path into a cycle. For example, $x\cdot1\to x$ merges a term with its child, producing a self-loop, while $\neg\neg x\to x$ merges a term with its grandchild, producing a nontrivial cycle. Multiple merges may also create mutual dependencies between classes representing different values. For instance, folding $2\cdot3$ into $6$ and $6\div3$ into $2$ can produce the cycle in Fig.~\ref{fig:cases}(c).
+
+Although these cycles arise naturally from equality saturation, their presence alone does not reveal whether the corresponding dependencies can participate in legal extractions.
+
+\subsection{From E-Node Liveness to Cycle Removability}\label{sec:kinds}
+
+Rather than analyzing cycles directly, we first ask whether their supporting e-nodes can participate in legal extractions. An e-node may be intrinsically unrealizable, realizable only outside the designated root context, or realizable within a complete extraction.
+
+\begin{formaldefinition}
+\begin{definition}[E-node liveness]\label{def:dead}
+Let $\Live(n\mid X)$ hold iff some $S\in\Sol_X(G)$ contains $n$. For an e-node $n$ belonging to class $A=\owner(n)$, we define:
+\begin{itemize}
+    \item \emph{Local-dead (LD):} $\neg\Live(n\mid A)$.
+    \item \emph{Root-context-dead (RCD):} $\Live(n\mid A)\land\neg\Live(n\mid R)$.
+    \item \emph{Root-live:} $\Live(n\mid R)$.
+\end{itemize}
+An e-node is \emph{local-live} if it is not LD.
+\end{definition}
+\end{formaldefinition}
+
+LD describes intrinsic non-realizability, whereas RCD describes contextual non-realizability. As illustrated in Fig.~\ref{fig:cases}(a,b), an LD e-node cannot form a legal computation even in isolation, while an RCD e-node can form a legal computation but cannot participate in an extraction of $R$.
+
+Every root-live e-node is necessarily local-live: restricting a legal extraction containing $n$ to the classes reachable from $\owner(n)$ yields a legal extraction rooted at $\owner(n)$ that still contains $n$. Consequently, LD e-nodes cannot occur in any legal extraction, and LD, RCD, and root-live partition $N$.
+
+Let $G_1$ be the e-graph obtained by removing all LD e-nodes, and $G_2$ by additionally removing all RCD e-nodes. Neither operation removes a legal extraction of $R$:
+\[
+\boxed{
+\Sol_R(G)=\Sol_R(G_1)=\Sol_R(G_2).
+}
+\]
+Moreover, since every remaining e-node of $G_2$ belongs to some legal extraction, its dependency graph is exactly the union of all legal extraction DAGs:
+\[
+\begin{aligned}
+D_\live &:= \bigcup_{S\in\Sol_R(G)}D_S\\
+&=D(G_2)\subseteq D(G_1)\subseteq D(G),
+\end{aligned}
+\]
+where inclusion is understood over edge sets. Thus, semantic pruning reduces the dependency graph without changing the legal extraction space.
+
+\begin{formaldefinition}
+\begin{definition}[Kinds of cycles]\label{def:cycles}
+A cycle of $D(G)$ is:
+\begin{itemize}
+    \item \emph{LD-removable} if it disappears from $D(G_1)$;
+    \item \emph{RCD-removable} if it remains in $D(G_1)$ but disappears from $D(G_2)$;
+    \item \emph{Residual} if it remains in $D(G_2)=D_\live$.
+\end{itemize}
+An e-graph has \emph{topological choice freedom} (TCF) if it contains a residual cycle.
+\end{definition}
+\end{formaldefinition}
+
+Fig.~\ref{fig:kinds} summarizes this classification. Several e-nodes may support the same dependency edge: deleting one supporting e-node does not necessarily remove the edge or its cycles (Fig.~\ref{fig:hyper}(b,d)). We therefore classify cycles by the pruning stage at which they disappear, rather than by the presence of individual dead e-nodes.
+
+Residual cycles are fundamentally different from removable ones. Every edge of a residual cycle occurs in at least one legal extraction, although no legal extraction contains the entire cycle. Such a cycle arises from combining individually acyclic but collectively incompatible dependency orders. TCF thus concerns the incompatibility of legal computation orders, rather than the number of available extractions or the recursive expansion of equivalent terms~\cite{suciu}.
+
+\begin{formalresult}
+\begin{theorem}[Lossless cycle removal]\label{thm:level}
+The following statements are equivalent:
+\begin{enumerate}
+    \item $D(G_2)$ is acyclic.
+    \item All legal extractions of $R$ admit a common topological order.
+    \item There exists a sub-e-graph obtained solely by deleting e-nodes from $G$ whose dependency graph is acyclic and whose legal extractions are exactly $\Sol_R(G)$.
+\end{enumerate}
+\end{theorem}
+\end{formalresult}
+
+\begin{proof}
+(i)$\Leftrightarrow$(ii): a common topological order of all legal extraction DAGs is exactly a topological order of their union $D_\live=D(G_2)$. (i)$\Rightarrow$(iii): $G_2$ is such a sub-e-graph. (iii)$\Rightarrow$(i): every sub-e-graph preserving all legal extractions must retain every root-live e-node, and its dependency graph must therefore contain $D(G_2)$. If $D(G_2)$ contains a cycle, so does any such sub-e-graph.
+\end{proof}
+
+Theorem~\ref{thm:level} establishes the boundary of lossless cycle removal. Removable cycles can be eliminated without affecting any legal extraction or its cost. Residual cycles, in contrast, cannot be broken through e-node deletion without sacrificing legal solutions. Consequently, an exact extractor operating on $G_2$ needs to enforce acyclicity only within its remaining cyclic SCCs.
+
 \begin{figure}[t]
 \centering
 \paperfigure{cycle_kinds}
-\caption{How the three kinds of cycles nest. The global cycles are all cycles of the class dependency graph $D(G)$; deleting LD e-nodes leaves the cycles of $D(G_1)$, and deleting RCD e-nodes leaves the residual cycles of $D(G_2)=D_\live$.}
-\Description{Three nested rounded rectangles. The outer one holds all cycles of D(G), the global cycles; its band outside the middle rectangle holds the LD-removable cycles, removed by LocalPrune, as in Fig. 1(a). The middle rectangle holds the cycles of D(G_1); its band outside the inner rectangle holds the RCD-removable cycles, removed by RootPrune, as in Fig. 1(b). The inner rectangle holds the residual cycles of D(G_2), which are kept, as in Fig. 1(c). A brace under the two outer bands reads: removable without losing any legal extraction; a brace under the inner rectangle reads: not removable losslessly.}
+\caption{Semantic classification of e-graph cycles. Removing LD and RCD e-nodes progressively eliminates removable cycles without changing the legal extraction space. Residual cycles encode genuine topological choices.}
+\Description{Three nested rounded rectangles representing the cycles of the original, locally realizable, and root-live dependency graphs. The two outer bands represent LD-removable and RCD-removable cycles; the innermost rectangle represents residual cycles.}
 \label{fig:kinds}
 \end{figure}
+
+\subsection{Characterizing Liveness via B-Hyperpaths}\label{sec:hyper}
+
+The preceding classification precisely characterizes removable cycles, but leaves a computational question: how can we determine whether an e-node belongs to any legal extraction without enumerating the entire extraction space? We address this question using established B-hypergraph theory (Sec.~\ref{sec:bg-hyper}).
+
+\textbf{From e-graphs to B-hypergraphs.} We construct a directed B-hypergraph $H(G)$ whose vertices are $C\cup\{s\}$, where $s$ is a fresh source representing the availability of leaf computations. Each non-self-dependent e-node $n\in A$ becomes a labelled hyperarc $e_n=(T_n,A)$, where
+\[
+T_n=
+\begin{cases}
+\{s\}, & \text{if }n\text{ is a leaf},\\
+\{B:B\in\ch(n)\}, & \text{otherwise}.
+\end{cases}
+\]
+Hyperarcs point from children to parent, following the order of computation rather than dependency. Their tails preserve the AND semantics of e-nodes, while alternative incoming hyperarcs preserve the OR semantics of e-classes.
+
+Fig.~\ref{fig:hyper}(a--c) illustrates this transformation. Distinct e-nodes retain distinct hyperarc labels, even when their tails and heads coincide. Repeated children appear only once in a tail, but their original ordered arguments remain associated with the e-node. Directly self-dependent e-nodes are excluded from $H(G)$ because they are necessarily LD and B-hyperarcs cannot contain their head in their tail.
 
 \begin{figure*}[t]
 \centering
 \paperfigure{hypernetwork}
-\caption{Removing the redundant cycles of the e-graph in (a) with B-hyperpaths. (b) Its class dependency graph has two cycles; each edge is labelled by the e-nodes that support it. (c) Each e-node becomes one hyperarc from its child classes to its own class. (d) \textsc{LocalPrune} visits $H(G)$ once per class. With $B$ forbidden, $C$ is never generated, so $h(C,A)$ is LD (Proposition~\ref{prop:local}); deleting $h$ removes the only support of $B\to C$, so $B\rightleftarrows C$ is LD-removable. (e) \textsc{RootPrune} keeps exactly the arcs on $s$--$R$ hyperpaths, so $g(A)$ and $k(B)$ are RCD (Corollary~\ref{cor:dead}); deleting $g$ removes the last support of $B\to A$, so $A\rightleftarrows B$ is RCD-removable. (f) The pruned e-graph is acyclic and has the same legal extractions.}
+\caption{Semantic cycle removal via B-hypergraphs. (a--c) An e-graph, its class dependency graph, and its B-hypergraph representation. (d) \textsc{LocalPrune} identifies $h(C,A)$ as LD, eliminating the cycle $B\rightleftarrows C$. (e) \textsc{RootPrune} identifies $g(A)$ and $k(B)$ as RCD, eliminating $A\rightleftarrows B$. (f) The resulting acyclic e-graph preserves all legal extractions.}
 \Description{A figure in three rows. Row one: (a) an e-graph with dashed e-classes R, A, B, C and solid e-nodes r(A); a and f(B); b, g(A) and h(C,A); and k(B). (b) Its class dependency graph with edges R to A labelled r, A to B labelled f, B to A labelled g and h, B to C labelled h, and C to B labelled k. (c) A table mapping each e-node to a hyperarc, such as h(C,A) to the hyperarc from A and C to B, and a drawing of the B-hypergraph with source s. Row two: (d) the visit with B forbidden, where the arcs into B go to separate terminals; terminals for b and g are reached and the terminal for h is not, because C is never generated; a table of the four visits; and the dependency graph after deleting h, where the cycle between B and C is gone. Row three: (e) the hypergraph with the two hyperpaths from s to R drawn thick and the arcs of g and k dashed; (f) the pruned e-graph with r(A), a, f(B) and b, whose dependency graph R to A to B is acyclic.}
 \label{fig:hyper}
 \end{figure*}
 
-A finite e-graph $G=(C,N,\owner,\ch)$ consists of e-classes $C$ and labelled e-nodes $N$. Each e-node $n$ belongs to the class $\owner(n)$ and applies an operator to its ordered child classes $\ch(n)$; labels distinguish e-nodes with equal operators and children. Several outputs are reduced to one root class $R$ by a fresh root e-node that takes them all as children. For $S\subseteq N$, let $C_S=\{\owner(n):n\in S\}$ be the classes that $S$ uses, and let $D_S$ be the directed graph on $C_S$ with an edge $\owner(n)\to B$ for every $n\in S$ and $B\in\ch(n)$.
+The key observation is that computing a root class through a legal extraction is equivalent to deriving a destination through an inclusion-minimal set of hyperarcs.
 
-\begin{definition}[Legal extraction]\label{def:extraction}
-A set $S\subseteq N$ is a \emph{legal extraction} for a class $X$ if (i)~$S$ contains exactly one e-node of every class in $C_S$; (ii)~$\ch(n)\subseteq C_S$ for every $n\in S$; (iii)~$X\in C_S$, and every class in $C_S$ is reachable from $X$ in $D_S$; and (iv)~$D_S$ is acyclic. $\Sol_X(G)$ denotes the set of legal extractions for $X$.
-\end{definition}
-
-Condition (i) lets a class that is used several times keep a single choice, so a shared subterm is paid for once~\cite{sun}, and condition (iv) forbids a program that contains itself. The \emph{class dependency graph} $D(G)$ has an edge $A\to B$ whenever some e-node of $A$ has $B$ as a child, and the \emph{cycles of $G$} are the simple cycles of $D(G)$. $D(G)$ is a may-dependency projection: it forgets which e-nodes of a class are alternatives (OR) and which children an e-node needs together (AND).
-
-\textbf{Where cycles come from.} Saturation adds e-nodes and merges classes. A new e-node enters a fresh class, which has no parents, so cycles arise only from merges: merging two classes $X\neq Y$ creates a cycle through the merged class iff, before the merge, $X$ reaches $Y$ or $Y$ reaches $X$ in $D(G)$, i.e., iff a term is equated with a term built from it. Identities such as $x\cdot1\to x$ merge the class of $x$ with a parent, which yields a self-loop. Inverse pairs such as $\neg\neg x\to x$ or $(x\cdot c)\div c\to x$ merge it with a grandparent, which gives the class of $x$ an e-node whose child is built from $x$, as in Fig.~\ref{fig:cases}(a); whether the resulting cycle is removable depends on the other e-nodes of that child class. Semantic analyses close cycles between syntactically unrelated terms: constant folding merges $2\cdot3$ with $6$ and $6\div3$ with $2$, which yields Fig.~\ref{fig:cases}(c).
-
-\subsection{Three Kinds of Cycles}\label{sec:kinds}
-\begin{definition}[Dead e-nodes]\label{def:dead}
-For $n\in N$ and a class $X$, let $\Live(n\mid X)$ hold iff some $S\in\Sol_X(G)$ contains $n$. With $A=\owner(n)$, the e-node $n$ is \emph{local-dead} (LD) if $\neg\Live(n\mid A)$, \emph{root-context-dead} (RCD) if $\Live(n\mid A)$ but $\neg\Live(n\mid R)$, and \emph{root-live} if $\Live(n\mid R)$.
-\end{definition}
-
-If $n\in S\in\Sol_X(G)$, the e-nodes of $S$ whose classes are reachable from $\owner(n)$ in $D_S$ form a legal extraction for $\owner(n)$ that contains $n$. Hence an LD e-node occurs in no legal extraction for any root, and the three kinds partition $N$. Let $G_1$ keep exactly the e-nodes that are not LD and $G_2$ exactly the root-live ones. Then $\Sol_R(G_2)=\Sol_R(G_1)=\Sol_R(G)$, and the union of the dependency graphs of all legal extractions satisfies
-\[D_\live:=\textstyle\bigcup_{S\in\Sol_R(G)}D_S=D(G_2)\subseteq D(G_1)\subseteq D(G)\]
-as edge sets.
-
-\begin{definition}[Kinds of cycles]\label{def:cycles}
-A cycle of $G$ is \emph{LD-removable} if it is not a cycle of $D(G_1)$, \emph{RCD-removable} if it is a cycle of $D(G_1)$ but not of $D(G_2)$, and \emph{residual} if it is a cycle of $D(G_2)=D_\live$. The e-graph has \emph{topological choice freedom} (TCF) if it has a residual cycle.
-\end{definition}
-
-Several e-nodes may support the same edge of $D(G)$, so a cycle vanishes only when one of its edges loses its last supporting e-node (Fig.~\ref{fig:hyper}(b,d)); Definition~\ref{def:cycles} thus classifies cycles by the stage at which they vanish rather than by the dead e-nodes on them. TCF concerns the incompatibility of dependency orders, not the number of extractions. It also differs from recursion in the represented terms: read as a tree automaton~\cite{suciu}, the e-graph of Fig.~\ref{fig:cases}(a) denotes infinitely many terms, yet it has a single legal extraction and no TCF.
-
-\begin{theorem}[Removable and residual cycles]\label{thm:level}
-The following are equivalent: (i)~$D(G_2)$ is acyclic; (ii)~all legal extractions for $R$ have a common topological order, i.e., $G$ has no TCF; (iii)~deleting e-nodes from $G$ can yield an acyclic class dependency graph with the same legal extractions for $R$.
+\begin{formalresult}
+\begin{theorem}[Extraction--hyperpath correspondence]\label{thm:hyperpath}
+The mapping
+\[
+S\mapsto\{e_n:n\in S\}
+\]
+establishes a bijection between the legal extractions $\Sol_R(G)$ and the $s$--$R$ B-hyperpaths of $H(G)$.
 \end{theorem}
+\end{formalresult}
+
 \begin{proof}
-(i)$\Leftrightarrow$(ii): a total order of $C$ is a topological order of every $D_S$ iff it is one of their union $D_\live=D(G_2)$, and a graph is acyclic iff it has a topological order. (i)$\Rightarrow$(iii): take $G_2$. (iii)$\Rightarrow$(i): a sub-e-graph with the same legal extractions keeps every root-live e-node, so its class dependency graph contains $D(G_2)$.
+\emph{Extraction to hyperpath.} Given a legal extraction, firing its corresponding hyperarcs in reverse topological order of $D_S$ derives $R$ from $s$. Every used class has exactly one generating hyperarc and contributes to the computation of $R$. Removing any hyperarc therefore prevents its head from being derived and propagates this failure along its dependencies toward $R$, establishing minimality.
+
+\emph{Hyperpath to extraction.} Take a B-hyperpath that derives $R$ and record the first hyperarc that derives each vertex. Tracing these derivations backward from $R$ yields a dependency-closed selection with exactly one generating hyperarc per required class. Since every recorded hyperarc depends only on previously derived vertices, the selection is acyclic. Minimality of the hyperpath ensures that no hyperarc lies outside this selection. Reading the hyperarc labels thus recovers a legal extraction. Both constructions preserve e-node identities and are inverse to one another.
 \end{proof}
 
-Because $G_2$ keeps every legal extraction, not just an optimal one, every cost function on extractions, additive or not, keeps its optimum. If $D(G_2)$ is acyclic, an exact solver may run on $G_2$ without acyclicity constraints; otherwise such constraints are needed only inside the cyclic SCCs of $D(G_2)$. Conversely, a deletion that makes $G$ acyclic must break every residual cycle and thus delete a root-live e-node, which loses every legal extraction that uses it. Fig.~\ref{fig:kinds} summarizes how the three kinds of cycles nest.
+\textbf{From hyperpaths to semantic liveness.} While an individual B-hyperpath represents one legal extraction, the union of B-hyperpaths identifies every e-node that can participate in a legal extraction. This is precisely the notion of a hypernetwork introduced by Volpentesta~\cite{vol} and studied algorithmically by Pretolani~\cite{pret}.
 
+The source hypernetwork $H_s$ captures all realizable computations, regardless of their destination, whereas the source-to-root hypernetwork $H_{s,R}$ captures only computations that contribute to legal extractions of $R$. Their difference therefore characterizes the distinction between local and root-context realizability.
 
-\subsection{E-Graphs as B-Hypergraphs}\label{sec:hyper}
-
-We build the B-hypergraph $H(G)$ on the vertices $C\cup\{s\}$ with a fresh source $s$: each e-node $n\in A$ becomes the hyperarc $e_n=(T_n,A)$, whose tail $T_n$ is the set of child classes of $n$, or $\{s\}$ if $n$ is a leaf. Arcs thus run from children to parent, the order of computation and the opposite of $D(G)$; AND becomes the tail of one arc, and OR the choice among the arcs that enter a class (Fig.~\ref{fig:hyper}(c)). Distinct e-nodes give distinct arcs even if their tails and heads agree, and a repeated argument appears once in a tail while the e-node keeps its ordered arguments. A self-dependent e-node ($A\in\ch(n)$) gets no arc, because a head may not lie in its tail; it is LD by condition (iv). B-hyperpaths and hypernetworks are as in Sec.~\ref{sec:bg-hyper}.
-
-\begin{theorem}[Extractions are hyperpaths]\label{thm:hyperpath}
-The map $S\mapsto\{e_n:n\in S\}$ is a bijection between $\Sol_R(G)$ and the $s$--$R$ B-hyperpaths of $H(G)$.
-\end{theorem}
-\begin{proof}
-Let $S\in\Sol_R(G)$. Firing the arcs of $S$ in reverse topological order of $D_S$ generates every class of $C_S$, so $R$ is B-connected to $s$. Each class of $C_S$ heads exactly one of these arcs, so removing the arc of a class $A$ disconnects $A$ and then, one by one, every class on a path from $R$ to $A$ in $D_S$, including $R$; removing a vertex removes its arcs. Hence the image is minimal. Conversely, an $s$--$R$ hyperpath is acyclic, every vertex other than $s$ heads exactly one of its arcs, and every vertex has a path to $R$ in it~\cite[Property~2]{pret}; the argument is unaffected by labelled parallel arcs, since minimality removes a second arc into the same head. Reading the labels thus selects one e-node in each class of the hyperpath, whose children all lie in the hyperpath (i--ii); the paths to $R$ give (iii), and acyclicity gives (iv). Both maps preserve labels and invert each other.
-\end{proof}
-
-\begin{corollary}[Dead e-nodes lie outside hypernetworks]\label{cor:dead}
-Let $H_s$ and $H_{s,R}$ be the $s$- and $(s,R)$-hypernetworks of $H(G)$. For every e-node $n$ that is not self-dependent, $e_n\in E(H_{s,R})$ iff $n$ is root-live, and $e_n\in E(H_s)$ iff $n$ is not LD.
+\begin{formalresult}
+\begin{corollary}[Semantic liveness via hypernetworks]\label{cor:dead}
+For every non-self-dependent e-node $n$,
+\[
+\begin{aligned}
+n\text{ is local-live}
+&\iff e_n\in E(H_s),\\
+n\text{ is root-live}
+&\iff e_n\in E(H_{s,R}).
+\end{aligned}
+\]
+Consequently, among non-self-dependent e-nodes,
+\[
+\begin{aligned}
+\mathrm{LD}
+&\longleftrightarrow E(H(G))\setminus E(H_s),\\
+\mathrm{RCD}
+&\longleftrightarrow E(H_s)\setminus E(H_{s,R}).
+\end{aligned}
+\]
 \end{corollary}
+\end{formalresult}
+
 \begin{proof}
-The first claim is Theorem~\ref{thm:hyperpath}. For the second, a legal extraction for $\owner(n)$ that contains $n$ maps to an $s$--$\owner(n)$ hyperpath through $e_n$. Conversely, if $e_n$ lies on an $s$--$d$ hyperpath, Theorem~\ref{thm:hyperpath} with root $d$ gives some $S\in\Sol_d(G)$ that contains $n$, and restricting $S$ to the classes reachable from $\owner(n)$ gives a legal extraction for $\owner(n)$.
+Root-liveness follows directly from Theorem~\ref{thm:hyperpath}. For local-liveness, an extraction rooted at $\owner(n)$ gives a hyperpath containing $e_n$. Conversely, any hyperpath containing $e_n$ corresponds to a legal extraction whose sub-extraction rooted at $\owner(n)$ witnesses the local realizability of $n$. The two dead-node characterizations follow immediately.
 \end{proof}
 
-The LD e-nodes are thus the self-dependent ones and those with arcs in $E(H(G))\setminus E(H_s)$, and the RCD e-nodes are those with arcs in $E(H_s)\setminus E(H_{s,R})$ (Fig.~\ref{fig:hyper}(d,e)). Identifying all removable cycles therefore amounts to computing two hypernetworks. Hypernetworks and their algorithms are prior work~\cite{vol,pret}; what we add is their correspondence with extraction semantics and the classification built on it.
+This reduction transforms semantic cycle analysis into two established hypernetwork problems. Computing $H_s$ eliminates intrinsically unrealizable structures, while computing $H_{s,R}$ eliminates structures that cannot participate in a legal extraction of the designated root. Directly self-dependent e-nodes are removed separately as LD. The next section adapts existing hypernetwork algorithms~\cite{vol,pret} to perform these two pruning stages.
 
 \section{Removing Cycles with Hypernetwork Algorithms}\label{sec:alg}
-Alg.~\ref{alg:prune} computes $G_1$ and $G_2$ with published B-hypergraph algorithms. We write $L=|C|+|N|+\sum_n|\ch(n)|$ for the input size and $G[K]$ for the e-graph that keeps exactly the e-nodes in $K$.
+
+The correspondence established in Sec.~\ref{sec:hyper} allows us to identify removable cycles without explicitly enumerating them. Instead, we compute two hypernetworks using established algorithms~\cite{vol,pret}: the source hypernetwork $H_s$ for local realizability, and the source-to-root hypernetwork $H_{s,R}$ for root-context realizability. Alg.~\ref{alg:prune} summarizes the resulting pruning procedure. Let $L=|C|+|N|+\sum_n|\ch(n)|$ denote the input size, and let $G[K]$ retain exactly the e-nodes in $K$.
+
+\textbf{B-connectivity.} Both pruning stages rely on $\textsc{Visit}(H,F)$, a standard linear-time B-visit~\cite{gallo} that computes the vertices B-connected to $s$ while preventing class $F$ from being generated. Setting $F=\bot$ forbids nothing. Each hyperarc maintains a counter of its unvisited tail vertices and fires when the counter reaches zero. Since each vertex and tail incidence is processed once, a visit takes $O(L)$ time. The classes reached without a forbidden class are precisely the \emph{productive} classes, i.e., those admitting a legal extraction.
+
+\subsection{Removing Local-Dead E-Nodes}
+
+An e-node $n\in A$ is locally realizable only if all its children can be computed without using $A$ again. Otherwise, selecting $n$ necessarily introduces a cyclic dependency or an unrealizable child.
+
+\begin{formalresult}
+\begin{proposition}[Local realizability]\label{prop:local}
+Let $P_A=\textsc{Visit}(H(G),A)$. An e-node $n\in A$ is local-live if and only if
+\[
+\ch(n)\subseteq P_A.
+\]
+\end{proposition}
+\end{formalresult}
+
+\begin{proof}
+If a legal extraction rooted at $A$ selects $n$, its descendants cannot depend on $A$, and hence every child of $n$ belongs to $P_A$. Conversely, if every child belongs to $P_A$, selecting the hyperarc that first generates each required class yields an acyclic and consistent computation of all children without using $A$. Adding $n$ therefore gives a legal extraction rooted at $A$.
+\end{proof}
+
+\textsc{LocalPrune} implements Pretolani's head-splitting test~\cite[Sec.~3.1, Lemma~1]{pret}. Rather than explicitly redirecting each incoming hyperarc of $A$ to a separate terminal, we equivalently forbid $A$ during a B-visit and test all its e-nodes against the resulting set $P_A$. Fig.~\ref{fig:hyper}(d) illustrates this operation: forbidding $B$ prevents $C$ from being generated, identifying $h(C,A)$ as LD. Removing all LD e-nodes yields $G_1$.
+
+\subsection{Removing Root-Context-Dead E-Nodes}
 
 \begin{algorithm}[t]
-\caption{Removing all removable cycles}\label{alg:prune}
+\caption{Lossless semantic pruning}\label{alg:prune}
 \small
 \begin{algorithmic}[1]
-\Function{Visit}{$H,F$}\Comment{B-visit~\cite{gallo}; $F$ is never generated}
-\State $P\gets\{s\}$;\ queue $Q\gets(s)$;\ $\mathit{need}[e]\gets|T_e|$ for all arcs $e$
-\While{$Q\neq\emptyset$}\ pop $v$ from $Q$
-\For{each arc $e$ with $v\in T_e$}\ $\mathit{need}[e]\gets\mathit{need}[e]-1$
-\If{$\mathit{need}[e]=0$ and $h(e)\notin P\cup\{F\}$}\ push $h(e)$ to $P,Q$\EndIf
-\EndFor
-\EndWhile
-\State \Return $P$
+\Function{LocalPrune}{$G$}
+    \State $H\gets H(G)$
+    \State $P\gets\Call{Visit}{H,\bot}$
+    \State $K\gets\emptyset$
+    \For{each class $A\in P\setminus\{s\}$}
+        \State $P_A\gets\Call{Visit}{H,A}$
+        \State $K\gets K\cup\{n\in A:\ch(n)\subseteq P_A\}$
+    \EndFor
+    \State \Return $G[K]$
 \EndFunction
-\Function{LocalPrune}{$G$}\Comment{removes LD e-nodes~\cite[Sec.~3.1]{pret}}
-\State $K\gets\emptyset$
-\For{each class $A\in\Call{Visit}{H(G),\bot}\setminus\{s\}$}
-\State $P_A\gets\Call{Visit}{H(G),A}$\Comment{head splitting at $A$}
-\State $K\gets K\cup\{n\in A:\ch(n)\subseteq P_A\}$
-\EndFor
-\State \Return $G[K]$
-\EndFunction
-\Function{RootPrune}{$G_1,R$}\Comment{removes RCD e-nodes~\cite[Sec.~4.1]{pret}}
-\If{$D(G_1)$ is cyclic}\ \Return \Call{WitnessSearch}{$G_1,R$}\EndIf
-\State $P\gets\Call{Visit}{H(G_1),\bot}$;\ \textbf{if} $R\notin P$ \textbf{then return} $G_1[\emptyset]$
-\State $K\gets\{n:\ch(n)\subseteq P\}$
-\State \Return $G_1[\{n\in K:\owner(n)$ is reachable from $R$ in $D(G_1[K])\}]$
+\Function{RootPrune}{$G_1,R$}
+    \If{$D(G_1)$ is cyclic}
+        \State \Return \Call{WitnessSearch}{$G_1,R$}
+    \EndIf
+    \State $P\gets\Call{Visit}{H(G_1),\bot}$
+    \If{$R\notin P$}
+        \State \Return $G_1[\emptyset]$
+    \EndIf
+    \State $K\gets\{n\in N(G_1):\ch(n)\subseteq P\}$
+    \State $U\gets\Call{Reachable}{D(G_1[K]),R}$
+    \State \Return $G_1[\{n\in K:\owner(n)\in U\}]$
 \EndFunction
 \end{algorithmic}
 \end{algorithm}
 
+Local realizability does not guarantee that an e-node can participate in an extraction of the designated root. To identify these additional dead e-nodes, \textsc{RootPrune} computes the source-to-root hypernetwork of $G_1$.
 
-\textbf{B-visit.} $\textsc{Visit}(H,F)$ computes the vertices B-connected to $s$ in $H$, except that it never generates the class $F$; with $F=\bot$ it forbids nothing. It keeps, for every arc, the number of tail vertices not yet generated and, for every vertex, the arcs whose tail contains it~\cite{gallo}. A head is generated when its counter drops to zero, so each vertex is propagated once and the visit takes $O(L)$ time. The classes that $\textsc{Visit}(H,\bot)$ reaches are \emph{productive}, i.e., they have a legal extraction.
+\textbf{Acyclic case.} If $D(G_1)$ is acyclic, we apply Pretolani's linear-time algorithm~\cite[Sec.~4.1, Thm.~2]{pret}. We first retain e-nodes whose children are productive, then retain only those whose owning classes are reachable from $R$. Acyclicity guarantees that such an e-node can be embedded in a legal root extraction: a path from $R$ to its class can be completed using productive alternatives without introducing a cycle.
 
-\textbf{Local-dead e-nodes.} \textsc{LocalPrune} tests every alternative of a productive class $A$ against one visit that forbids $A$.
+\textbf{Cyclic case.} Computing the source-to-root hypernetwork is NP-hard in general~\cite{pret}. We therefore use a witness-based procedure that combines inexpensive liveness certification with exact solving. For any total order $\pi$ of the classes, retaining only e-nodes whose dependencies respect $\pi$ produces an acyclic sub-e-graph. Applying the acyclic algorithm to this subgraph certifies a subset of root-live e-nodes. We sample such orders within SCCs and use an exact constraint solver for the remaining unclassified e-nodes. Each feasible, root-reachable extraction certifies its selected e-nodes as live, while an infeasibility proof for a query requiring at least one unclassified e-node certifies that none of the queried e-nodes is root-live.
 
-\begin{proposition}\label{prop:local}
-Let $P_A=\textsc{Visit}(H(G),A)$. An e-node $n\in A$ is not LD iff $\ch(n)\subseteq P_A$.
-\end{proposition}
-\begin{proof}
-Suppose $n\in S\in\Sol_A(G)$. By (iii) and (iv), no class reachable in $D_S$ from a child of $n$ is $A$, so the arcs of $S$ other than $e_n$, fired in reverse topological order, generate every child of $n$ without generating $A$. Conversely, suppose $\ch(n)\subseteq P_A$, and let every class in $P_A$ other than $s$ choose the arc that first generated it during the visit, whose tail was generated earlier. The chosen arcs of the classes reachable from $\ch(n)$ through these tails select one e-node per class, never in $A$, and they are acyclic because every tail was generated before its head. Adding $n$ at $A$ yields a legal extraction for $A$ that contains $n$, even when children share descendants. A self-dependent $n$ fails the test because $A\notin P_A$.
-\end{proof}
+Sampling alone is not sufficient for exact pruning: an unclassified e-node is removed only after its non-realizability has been established. Alternatively, enumerating all internal orders of every SCC provides an exact reference procedure for small inputs.
 
-Proposition~\ref{prop:local} restates Pretolani's head-splitting test~\cite[Sec.~3.1, Lemma~1]{pret}: redirecting every arc $e_n$ that enters $A$ to its own terminal $A_n$ makes $A$ ungenerable, and $A_n$ is then B-connected to $s$ iff $T_n\subseteq P_A$ (Fig.~\ref{fig:hyper}(d)). A productive class $B\neq A$ that is lost when $A$ is forbidden is one that $A$ dominates, i.e., every hyperpath to $B$ passes through $A$~\cite[Lemma~2]{pret}.
+After all e-nodes are classified, removing the RCD e-nodes yields $G_2$, whose remaining cycles are precisely the residual cycles defined in Sec.~\ref{sec:kinds}.
 
-\textbf{Root-context-dead e-nodes.} \textsc{RootPrune} keeps exactly the e-nodes whose arcs lie on $s$--$R$ hyperpaths (Fig.~\ref{fig:hyper}(e)). If $D(G_1)$ is acyclic, it is Pretolani's linear-time algorithm for acyclic hypergraphs~\cite[Sec.~4.1, Thm.~2]{pret}. Every root-live e-node has productive children, and its class is reachable from $R$ through e-nodes with productive children. Conversely, for an e-node $n$ that passes both tests, select the e-nodes on one such path from $R$ to $\owner(n)$, then $n$, then any e-node with productive children in every other productive class. As $D(G_1)$ is acyclic, so is this selection, and its part reachable from $R$ is a legal extraction that contains $n$. In general, deciding whether an e-node is root-live is NP-hard: by Theorem~\ref{thm:hyperpath} it is the $(s,d)$-hypernetwork membership problem, which is NP-hard for B-hypergraphs~\cite[Sec.~4]{pret} and even for acyclic F-hypergraphs~\cite{gil}, and every B-hypergraph arises as some $H(G)$ once arcs entering $s$ are dropped and $s$ is removed from tails with other vertices, which changes no hyperpath. On cyclic inputs, \textsc{WitnessSearch} first deletes the e-nodes of classes unreachable from $R$, which is always safe. It then certifies root-live e-nodes cheaply: for any total order $\pi$ of $C$, the e-nodes whose children all come after their own class form an acyclic sub-e-graph, and the acyclic case above finds its root-live e-nodes, which are root-live in $G_1$ as well. Orders sampled within each SCC, e.g., breadth-first from the class of a still unclassified e-node, certify most live e-nodes. For each remaining set of e-nodes, a constraint solver either returns a legal extraction that uses one of them, which is checked independently and certifies its e-nodes, or proves that none exists, which certifies the whole set as RCD. Enumerating all orders inside every SCC instead of sampling them gives an exact reference procedure for small inputs.
+\subsection{Complexity}
 
-\textbf{Complexity.} \textsc{LocalPrune} runs one $O(L)$ visit per productive class, in $O(|C|L)$ time, quadratic in the worst case, and $O(L)$ extra space; storing all dominator pairs would take $O(|C|^2)$ more. Only classes in the SCC $Q$ of $A$ in $D(G)$ can depend on $A$, so the visit for $A$ may run inside $Q$ with the productive classes outside $Q$ taken as given; with $s_i$ classes and incidence size $L_i$ in the $i$-th SCC, this costs $O(L+\sum_i s_iL_i)$. \textsc{RootPrune} takes $O(L)$ time on acyclic inputs. On cyclic inputs, each sampled order costs $O(L)$, each solver call takes exponential time in the worst case, and the reference enumeration takes $O(L\prod_i s_i!)$ time.
+\textsc{LocalPrune} performs one $O(L)$ B-visit per productive class, requiring $O(|C|L)$ time and $O(L)$ auxiliary space. The visits can be localized to SCCs because dependencies outside the SCC of the forbidden class cannot return to it. Treating productive downstream classes as boundary conditions reduces the complexity to $O(L+\sum_i s_iL_i)$, where $s_i$ and $L_i$ denote the class count and incidence size of SCC $i$.
 
+\textsc{RootPrune} takes $O(L)$ time when $D(G_1)$ is acyclic. Otherwise, each sampled order requires $O(L)$ time, while exact liveness queries may require exponential time. Exhaustively enumerating all SCC-internal order combinations takes $O(L\prod_i s_i!)$ time in the worst case.
 
 \section{Experiments}\label{sec:exp}
-We ask four questions. \textbf{Q1:} Does pruning keep every legal extraction? \textbf{Q2:} Where do the cycles of real e-graphs come from, and how many are removable? \textbf{Q3:} How does lossless pruning affect exact extraction? \textbf{Q4:} What does deletion-only cycle breaking lose?
+
+Our evaluation addresses four research questions: \textbf{Q1:} Does semantic pruning preserve every legal extraction? \textbf{Q2:} Where do cycles in real e-graphs come from, and how many are removable? \textbf{Q3:} How does lossless pruning affect exact extraction? \textbf{Q4:} What is lost when cycles are broken heuristically?
+
+\textbf{Benchmarks.} We evaluate two sets of e-graphs. The \SmallGraphCount{} \emph{small e-graphs} include five motivating cases (Fig.~\ref{fig:cases}, an AND-dependency gadget, and a diamond with a shared class), \FamilyGraphCount{} parametric instances that scale these structures, \RewriteCount{} e-graphs saturated from twelve arithmetic programs, and \RandomCount{} seeded random AND-OR e-graphs with 2--8 classes. The arithmetic programs use constant folding, cancellation, identities, and double negation, with and without commutativity. The \emph{real e-graphs} comprise all \BenchTotal{} instances used in the XEG evaluation~\cite{xeg}, spanning nine benchmark suites and \BenchNodes{} e-nodes in total. Of these, \BenchCyclic{} contain cycles. All real instances have integer e-node costs.
+
+\textbf{Implementation and validation.} We implement Alg.~\ref{alg:prune} in Python. Two independent exhaustive oracles validate the small instances: one enumerates choice functions, while the other backtracks from $R$. Neither shares code with the pruning implementation. For cyclic root-context analysis, \textsc{WitnessSearch} samples breadth-first and up to 64 random orders within each SCC, with a 600\,s budget per instance. On the extraction-solving subset it uses CP-SAT to query any e-nodes the orders leave unclassified. The 11 partly classified instances are rerun with 256 orders and up to 3{,}600\,s. We follow up on Tensat \texttt{nasrnn} by contracting e-classes with a single remaining e-node, except for the designated root. For each remaining alternative we replace its forced descendants with the set of branching classes they require. This preserves cycle feasibility: a cycle of selected dependencies either projects to a cycle between the retained classes or would have consisted entirely of forced classes, which local pruning excludes. We sample 256 productive orders in the contracted graph and query SAT for any remaining uncertified alternative. Unclassified e-nodes are conservatively retained.
+
+\textbf{Extraction setup.} Exact DAG extraction uses CP-SAT from Google OR-Tools~9.12, following the formulation in Sec.~\ref{sec:bg-cycles}. Order constraints are conditioned on e-node selection and restricted to edges inside cyclic SCCs. Every returned extraction and CP-SAT liveness witness is independently verified. Explicit witnesses reconstructed from sampled orders are audited on a sample of up to 20 e-nodes per graph. Experiments run on a shared 124-core Intel Xeon Platinum 8358P server with a load average of approximately \XUptime{}, using six solver threads and a 120\,s extraction timeout. Runtime comparisons are therefore indicative rather than controlled performance measurements.
+
+\subsection{Q1: Pruning Preserves Every Legal Extraction}
+
+\textbf{Exhaustive validation.} On all small e-graphs, the complete sets of legal extractions before and after pruning are identical:
+\[
+\Sol_R(G)=\Sol_R(G_1)=\Sol_R(G_2).
+\]
+Both independent oracles confirm that $G_1$ retains exactly the locally realizable e-nodes and $G_2$ exactly the root-live e-nodes (Table~\ref{tab:small}). Optimal costs also remain unchanged under random non-negative cost assignments. For instances with at most ten hyperarcs, exhaustive enumeration of inclusion-minimal B-hyperpaths reproduces the legal extractions, independently validating Theorem~\ref{thm:hyperpath}.
+
+\textbf{Cycles generated by saturation.} Our saturation engine reproduces all three cycle types in Fig.~\ref{fig:cases}: the outputs $y\cdot3$ and $(y\cdot3)\div3$ produce the LD case, $(6\div3)\cdot3$ produces the RCD case, and $2\cdot3$ together with $6\div3$ produces the residual case. These examples demonstrate that the three categories arise naturally through equality saturation rather than only in manually constructed e-graphs.
+
+\textbf{Validation on real e-graphs.} Whenever two pruning stages are solved to optimality, their objective values agree and match the ILP optima reported by XEG~\cite{xeg}, except for an initially inconsistent solver result on E-Syn \texttt{i7}. CP-SAT first reported an optimum of 1898 on $G$, but found 1897 on $G_1$, matching XEG. The latter extraction is independently verified as legal in $G$, and three additional runs on $G$ with different seeds all report 1897 as optimal. The discrepancy therefore comes from the initial solver result, rather than from pruning.
 
 \begin{table}[t]
-\caption{Exact checks on the small e-graphs, summed per family. Cyclic SCCs: strongly connected components with a cycle in $D(G)$, $D(G_1)$ and $D(G_2)$. DAGs: legal extractions, identical at all three stages.}
+\caption{Exhaustive validation on small e-graphs, aggregated by family. Cyclic SCCs are strongly connected components containing at least one cycle. DAGs denotes the number of legal extractions, which remains identical across all three pruning stages.}
 \label{tab:small}
 \centering\scriptsize\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llrrrrrrrrr@{}}
@@ -316,10 +475,9 @@ Family & Size & \#G & $|N|$ & LD & RCD & Live & $G$ & $G_1$ & $G_2$ & DAGs\\
 \end{table}
 
 \begin{table*}[t]
-\caption{Per-e-graph results on the \BenchTotal{} real e-graphs, grouped by benchmark suite as in XEG~\cite{xeg} and sorted by size. LD, RCD: e-nodes removed by \textsc{LocalPrune} and \textsc{RootPrune}; Red.: share of e-nodes removed; $\geq$ marks a lower bound and ? an unknown count where some e-nodes stayed unclassified. Classes on cycles: classes that lie on a cycle of $D(G)$, $D(G_1)$ and $D(G_2)$, with a range where some e-nodes stayed unclassified. Acyc.: \checkmark{} if pruning makes the e-graph acyclic without losing any legal extraction, $\times$ if a residual cycle is certified, ? if undetermined, -- if $G$ is acyclic; in Total rows, acyclic after pruning / cyclic.}
+\caption{Semantic cycle analysis of the \BenchTotal{} real e-graphs from XEG~\cite{xeg}, grouped by benchmark suite and sorted by size. LD and RCD denote the e-nodes removed by \textsc{LocalPrune} and \textsc{RootPrune}, respectively; Red.\% is their combined removal percentage. Classes on cycles counts the e-classes participating in cycles before and after each pruning stage. For incomplete classifications, $\geq$ indicates a certified lower bound and ranges bound the number of remaining cyclic classes. The Acyc. column uses \checkmark{} for lossless acyclicization, $\times$ for a certified residual cycle, and -- for an originally acyclic e-graph. Total rows report acyclic after pruning / originally cyclic.}
 \label{tab:full}
 \centering\scriptsize\setlength{\tabcolsep}{2.2pt}
-\IfFileExists{full_table_left.tex}{%
 \begin{tabular}[t]{@{}lrrrrrrrc@{}}
 \toprule
 & & \multicolumn{3}{c}{E-nodes removed} & \multicolumn{3}{c}{Classes on cycles} & \\
@@ -337,30 +495,37 @@ E-graph & \#e-nodes & LD & RCD & Red.\,\% & $D(G)$ & $D(G_1)$ & $D(G_2)$ & Acyc.
 \midrule
 \tableinput full_table_right.tex
 \bottomrule
-\end{tabular}}{\pending}
+\end{tabular}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
 \paperfigure{experiments}
-\caption{(a) Classes on cycles of the cyclic real e-graphs, split by the stage at which their cycles disappear (Definition~\ref{def:cycles}); residual classes are certified by root-live e-nodes alone, and undetermined ones were not classified within the time limit. (b) Exact extraction time on the original e-graph $G$ against $G_1$ and, where it is acyclic, $G_2$; the diagonal marks equal time and the dotted lines the 120\,s limit. (c) Time of exact LD removal against the input size $L$.}
+\caption{Experimental overview. (a) Classification of cyclic e-classes by the pruning stage at which they cease to participate in cycles. Residual cycles are certified using root-live e-nodes alone; the remaining uncertainty comes from the partial node classification of Tensat \texttt{vgg}. (b) Exact extraction time before and after lossless pruning, with the diagonal indicating equal performance and dotted lines the 120\,s timeout. (c) Runtime of exact LD removal as a function of input size $L$.}
 \Description{Three plots. Left: horizontal stacked bars per suite giving the percentages of LD-removable, RCD-removable, residual and undetermined classes on cycles. Middle: log-log scatter of solve time on the original e-graph against the pruned e-graph, with the diagonal and the time limit. Right: log-log scatter of LD removal time against input size for the SCC-local and the whole-graph variants.}
 \label{fig:exp}
 \end{figure*}
 
-\textbf{Benchmarks.} The \SmallGraphCount{} \emph{small e-graphs} comprise the five motivating cases (Fig.~\ref{fig:cases}, an AND gadget $A=\{a,f(B,C)\}$, $B=\{b,g(A)\}$, $C=\{h(A)\}$, and a diamond with a shared class); \FamilyGraphCount{} parametric e-graphs that scale each phenomenon; \RewriteCount{} e-graphs saturated from twelve arithmetic programs under constant folding, cancellation, identities and double negation, with and without commutativity; and \RandomCount{} seeded random AND-OR e-graphs with 2--8 classes. The \emph{real e-graphs} are the \BenchTotal{} e-graphs on which XEG was evaluated~\cite{xeg}, from nine suites with \BenchNodes{} e-nodes in total and integer e-node costs; \BenchCyclic{} of them are cyclic.
+\subsection{Q2: Origins and Removability of Cycles}
 
-\textbf{Implementation.} A Python prototype implements Alg.~\ref{alg:prune}. On small e-graphs, two independent oracles that share no code with the pruning enumerate all legal extractions, one over all choice functions and one by backtracking from $R$. \textsc{WitnessSearch} samples breadth-first and 64 random orders within each SCC and calls a solver only for the e-nodes they leave open, with at most 600\,s per e-graph; the 11 e-graphs left partly unclassified were rerun with 256 orders and at most 3{,}600\,s. Exact DAG extraction uses CP-SAT, the constraint-programming and SAT-based integer solver of Google OR-Tools~9.12, on the standard formulation of Sec.~\ref{sec:bg-cycles}, with order constraints conditioned on the selected e-node and placed only on edges inside cyclic SCCs, so that an acyclic e-graph needs none. An independent checker re-verifies every solution and every witness. Runs used a shared 124-core Xeon Platinum 8358P server under a load average of about \XUptime{}, with 6 solver threads and 120\,s per solve, so times are indicative only.
+\textbf{Where do cycles come from?} The dead structures observed in real e-graphs are consistent with the merge patterns discussed in Sec.~\ref{sec:semantics}. LD e-nodes account for \BenchLDPercent\% of all e-nodes and occur in \BenchCycWithLD{} of the \BenchCyclic{} cyclic instances. Among them, \BenchLDPairPercent\% correspond to inverse pairs, \BenchLDSelfPercent\% to self-loops, and \BenchLDOtherPercent\% to longer cycles. An inverse pair occurs when an e-node uses a child class whose every alternative depends on the owning class, as in $\neg\neg x$.
 
+These patterns vary across applications. All LD e-nodes in BoolE are double negations, while most LD e-nodes in E-Syn, FlexC, and Rover are self-loops. In Tensat, LD structures arise from selecting the first component of a split whose input concatenates the owning class.
 
-\subsection{Q1: Pruning Keeps Every Extraction}
-On every small e-graph (Table~\ref{tab:small}), the complete sets of legal extractions of $G$, $G_1$ and $G_2$ coincide; $G_1$ and $G_2$ keep exactly the e-nodes that the oracles find in some legal extraction with their own class, respectively $R$, as root; random non-negative costs keep their optimum; and on e-graphs with at most ten hyperarcs, enumerating all inclusion-minimal hyperpaths reproduces the legal extractions, as Theorem~\ref{thm:hyperpath} predicts. The saturation engine reproduces Fig.~\ref{fig:cases}: the outputs $y\cdot3$ and $(y\cdot3)\div3$ give the LD case, $(6\div3)\cdot3$ the RCD case, and $2\cdot3$ with $6\div3$ the residual case. On real e-graphs, exact extraction on $G$, $G_1$ and $G_2$ gives the same optimum wherever two of them were solved to optimality, and these optima equal the ILP optima reported by XEG~\cite{xeg}, with one exception. On E-Syn \texttt{i7}, CP-SAT reported 1898 as optimal for $G$ but found 1897 for $G_1$, which is XEG's optimum. That extraction is also legal in $G$, and reruns on $G$ with three other seeds all return 1897 as optimal, so the first claim was a solver error rather than a lost extraction.
+Importantly, similar rewrite patterns can also produce residual cycles. In BoolE multipliers without technology mapping, every residual SCC contains two classes. In the inspected cases, $X\ni\neg Y$ and $Y\ni\neg X$ form a mutual dependency, but both classes also contain an AND or OR alternative. Either class can therefore be computed from the other, reproducing the genuine topological choice illustrated in Fig.~\ref{fig:cases}(c). The presence of a double-negation cycle alone does not determine whether it is removable.
 
-\subsection{Q2: Origins of Cycles and How Many Are Removable}
-\textbf{Origins.} LD e-nodes make up \BenchLDPercent\% of all e-nodes of the real e-graphs and occur in \BenchCycWithLD{} of the \BenchCyclic{} cyclic ones. They come from the merges of Sec.~\ref{sec:semantics}: \BenchLDPairPercent\% are inverse pairs, i.e., e-nodes with a child class all of whose e-nodes use the owner class, as in $\neg\neg x$; \BenchLDSelfPercent\% are self-loops, as produced by identities such as $x\cdot1\to x$; and \BenchLDOtherPercent\% involve longer cycles. In BoolE every LD e-node is a double negation, in E-Syn, FlexC and Rover most are self-loops, and in Tensat they take the first component of a split whose input concatenates their own class. Residual cycles have equally simple origins. In the BoolE multipliers without technology mapping, every residual SCC has two classes; those we inspected are double negations $X\ni\neg Y$, $Y\ni\neg X$ in which both classes also contain an AND or OR e-node, so either class may be computed from the other, exactly as in Fig.~\ref{fig:cases}(c).
+\textbf{How many cycles are removable?} Table~\ref{tab:full} reports the per-instance results, and Fig.~\ref{fig:exp}(a) summarizes the distribution across benchmark suites. At least \FRemovablePercent\% of the originally cyclic e-classes cease to participate in any cycle after lossless pruning, with LD removal alone accounting for a \BenchCycReduction\% reduction. The distribution varies substantially across applications: almost all cyclic classes in FlexC can be made noncyclic, whereas most in Diospyros and E-morphic remain on residual cycles.
+
+Lossless pruning makes \FullAcyclicAfter{} of the \BenchCyclic{} cyclic e-graphs entirely acyclic. Of these, \FullAcyclicAfterLD{} become acyclic after LD removal alone. Two Tensat instances, \texttt{resnet50} and \texttt{nasrnn}, additionally require RCD removal. These instances can be extracted exactly without any acyclicity constraints.
+
+\textbf{Which cycles must remain?} Residual cycles are certified in \FullResidualCertified{} e-graphs: the dependency graphs induced by certified root-live e-nodes alone already contain cycles. By Theorem~\ref{thm:level}, any deletion-only acyclic restriction, including the type constructed by XEG, must exclude at least one legal extraction in each of these instances.
+
+For Tensat \texttt{nasrnn}, the contracted SAT model proves that no unclassified alternative can occur in any legal extraction. Exactly \num{\NasRnnRootDead} e-nodes are root-context-dead, and the \num{\NasRnnRootLive} root-live e-nodes induce an acyclic graph. Its \num{\NasRnnCyclicAfterLD} classes on cycles after LD removal therefore all become noncyclic. Overall, between \(\FResLB\) and \(\FResUB\) classes remain cyclic, about \FResLBPercent\% of the original count. Certified lossless deletions account for a median of \FullCyclicMedianReduction\% of the e-nodes per originally cyclic instance, reaching \FullMaxReduction\% on \FullMaxReductionName.
+
+\textbf{Completeness of root-context analysis.} The root-context analysis fully classifies \FExactGraphs{} of the \FCyclicGraphs{} instances that remain cyclic after LD removal. Tensat \texttt{vgg} has the only partial classification, with \FUnknownNodes{} unclassified e-nodes and a certified residual cycle. Sampled topological orders certify \FPtwoShare\% of the certified root-live e-nodes, and exact solver queries certify the remainder. This separates the inexpensive certification of realizable structures from the harder task of proving contextual non-realizability.
 
 \begin{table}[t]
-\caption{Exact extraction with CP-SAT on the 58 real e-graphs with at most 25{,}000 e-nodes and on BoolE \texttt{mul32map}. Order: conditional order constraints. Opt.: solved to optimality within 120\,s. Time: median seconds over the e-graphs solved in both versions. DFS-CB (Sec.~\ref{sec:q4}): e-graphs left without any legal extraction (none), e-graphs whose optimum it worsens among those where both optima are known (worse), and the largest relative gap.}
+\caption{Exact extraction with CP-SAT on the 58 real e-graphs containing at most 25{,}000 e-nodes and on BoolE \texttt{mul32map}. Order: number of conditional order constraints. Opt.: instances solved to optimality within 120\,s. Time: median runtime over instances solved in both versions. DFS-CB: instances with no legal extraction (none), instances with a worsened optimum among those with known optima (worse), and the maximum relative cost increase (gap).}
 \label{tab:extract}
 \centering\scriptsize\setlength{\tabcolsep}{1.9pt}
 \begin{tabular}{@{}lrrrrrrrrrr@{}}
@@ -369,23 +534,59 @@ On every small e-graph (Table~\ref{tab:small}), the complete sets of legal extra
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-11}
 Suite & \#G & $G$ & $G_1$ & $G$ & $G_1$ & $G$ & $G_1$ & none & worse & gap\,\%\\
 \midrule
-\extractionrows
+\tableinput extraction_table.tex
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Removable and residual cycles.} Table~\ref{tab:full} lists every e-graph, and Fig.~\ref{fig:exp}(a) splits the classes on cycles per suite. At least \FRemovablePercent\% of all classes on cycles lie only on removable cycles, and LD removal alone accounts for \BenchCycReduction\%. The split differs widely between suites: almost all FlexC cycles are removable, whereas most Diospyros and E-morphic cycles are residual. Pruning makes \FullAcyclicAfter{} of the \BenchCyclic{} cyclic e-graphs acyclic without loss, so that an exact solver needs no acyclicity constraint for them: \FullAcyclicAfterLD{} already after LD removal, and Tensat \texttt{resnet50} only after RCD removal as well. Residual cycles are certified in \FullResidualCertified{} e-graphs, i.e., the dependencies of certified root-live e-nodes alone form a cycle, so by Theorem~\ref{thm:level} every deletion-only acyclic search space, such as the one XEG builds, loses at least one legal extraction of each of them. Only Tensat \texttt{nasrnn}, whose largest SCC has \num{17178} classes, remains undetermined. \textsc{WitnessSearch} classified every e-node of \FExactGraphs{} of the \FCyclicGraphs{} e-graphs that stay cyclic after LD removal, with a median of \FMedianSeconds\,s; sampled orders certified \FPtwoShare\% of the root-live e-nodes and the solver the rest. Residual classes make up between \FResLBPercent\% and \FResUBPercent\% of all classes on cycles. Pruning removes a median of \FullCyclicMedianReduction\% of the e-nodes of a cyclic e-graph and up to \FullMaxReduction\% (\FullMaxReductionName).
-
 \subsection{Q3: Effect on Exact Extraction}
-Lossless pruning shrinks the exact model. Over all \BenchTotal{} real e-graphs, LD removal cuts the conditional order constraints from \num{\XAcycTotalZero} to \num{\XAcycTotalOne} (\XAcycReduction\%), and the \BenchLevelizable{} e-graphs that become acyclic need none. The effect on solve time is modest (Table~\ref{tab:extract}, Fig.~\ref{fig:exp}(b)). CP-SAT solved \XEZeroOpt{} e-graphs to optimality before pruning and \XEOneOpt{} after; one e-graph was solved only before and one only after, which reflects the variance of the solver on a loaded machine. On the \XBothOpt{} e-graphs solved in both versions, the median ratio of solve times is \XSpeedupMedian. On BoolE \texttt{mul32map}, which becomes acyclic, the solve time drops from \XBoolEMulTimeZero\,s to \XBoolEMulTimeOne\,s after LD removal and to \XBoolEMulTimeTwo\,s for $G_2$, whose model has no order variables.
+
+\textbf{Model reduction.} Lossless pruning reduces the size of the exact extraction model. Across all \BenchTotal{} real e-graphs, LD removal decreases the number of conditional order constraints from \num{\XAcycTotalZero} to \num{\XAcycTotalOne}, a reduction of \XAcycReduction\%. All \FullAcyclicAfter{} instances made acyclic by lossless pruning can be encoded without order constraints. The post-LD model counts above include the \FullAcyclicAfterLD{} instances that become acyclic at that stage.
+
+\textbf{Solving performance.} The overall runtime improvement is modest (Table~\ref{tab:extract} and Fig.~\ref{fig:exp}(b)). CP-SAT solves \XEZeroOpt{} instances to optimality before pruning and \XEOneOpt{} after pruning. One instance is solved only before pruning and another only afterward, indicating variability under the shared execution environment. On the \XBothOpt{} instances solved in both versions, the median speedup is \XSpeedupMedian.
+
+A clearer benefit appears on BoolE \texttt{mul32map}: the extraction time decreases from \XBoolEMulTimeZero\,s on $G$ to \XBoolEMulTimeOne\,s after LD removal and to \XBoolEMulTimeTwo\,s on $G_2$, whose extraction model requires no order variables. Thus, lossless pruning can substantially simplify particular instances, although model reduction does not necessarily translate into a uniform solver speedup.
+
+\textbf{Cost of semantic analysis.} SCC-local LD removal completes on every real e-graph, with a median runtime of \BenchMedianLDSeconds\,s and a maximum of \BenchSlowestSeconds\,s on \texttt{\BenchSlowestName} (\BenchSlowestNodes{} e-nodes). In contrast, the whole-graph variant of \textsc{LocalPrune} times out after 600\,s on \XScaleWholeTimeout{} instances and is up to \XScaleMaxRatio{} times slower. Fig.~\ref{fig:exp}(c) illustrates the importance of localizing the analysis to SCCs. These preprocessing costs are reported separately from extraction times.
 
 \subsection{Q4: What Deletion-Only Cycle Breaking Loses}\label{sec:q4}
-As a lossy baseline, DFS-based cycle breaking (DFS-CB) runs a depth-first search from $R$ and deletes every e-node with a child class on the current search stack, in the spirit of deleting one e-node per detected cycle~\cite{tensat}; the result is acyclic. On the \XLossySmallGraphs{} small e-graphs with residual cycles, DFS-CB keeps only \XLossySolKeptPercent\% of the legal extractions, and under 100 random cost vectors per e-graph it worsens the optimum in \XLossyOptLostPercent\% of the trials, by up to \XLossyMaxGap\%. On the real e-graphs it deletes \num{\XBaseDeletedLive} certified root-live e-nodes in \XBaseDeletedLiveGraphs{} e-graphs. It leaves no legal extraction at all on \XBaseInfeasible{} of the \XSolveCount{} solved e-graphs, including both BoolE multipliers after technology mapping, and it worsens the optimum on \XBaseGapGraphs{} of the \XBaseComparable{} e-graphs where both optima are known, most strongly on FlexC, where its best extraction costs 10{,}029 instead of 35. Lossless pruning, in contrast, deletes only dead e-nodes by construction.
 
-\textbf{Cost of the analysis.} SCC-local LD removal finishes on every real e-graph, in a median of \BenchMedianLDSeconds\,s and at most \BenchSlowestSeconds\,s on \texttt{\BenchSlowestName} (\BenchSlowestNodes{} e-nodes); Fig.~\ref{fig:exp}(c) shows its time against the input size. The whole-graph variant of \textsc{LocalPrune} timed out after 600\,s on \XScaleWholeTimeout{} e-graphs and was up to \XScaleMaxRatio{} times slower.
+\textbf{Lossy baseline.} We compare lossless pruning against DFS-based cycle breaking (DFS-CB), a simple heuristic in the spirit of deleting one e-node per detected cycle~\cite{tensat}. Starting from $R$, DFS-CB deletes any e-node whose child class is already on the current DFS stack, thereby breaking cycles in the root-reachable dependency graph.
+
+\textbf{Loss of legal extractions.} On the \XLossySmallGraphs{} small e-graphs containing residual cycles, DFS-CB preserves only \XLossySolKeptPercent\% of all legal extractions. Across 100 random cost vectors per instance, it worsens the optimum in \XLossyOptLostPercent\% of the trials, with a maximum relative increase of \XLossyMaxGap\%. On real e-graphs, DFS-CB deletes \num{\XBaseDeletedLive} certified root-live e-nodes across \XBaseDeletedLiveGraphs{} instances. These results directly confirm that heuristic cycle breaking can eliminate realizable computational structures.
+
+\textbf{Loss of solution quality and feasibility.} The consequences extend beyond reducing the number of alternatives. DFS-CB leaves no legal extraction on \XBaseInfeasible{} of the \XSolveCount{} evaluated instances, including both evaluated BoolE multipliers after technology mapping. Among the \XBaseComparable{} instances with known optima in both versions, DFS-CB worsens the optimum on \XBaseGapGraphs{} instances. The largest gap occurs in FlexC, where the extracted cost increases from 35 to 10{,}029.
+
+These results illustrate the distinction between removable and residual cycles: eliminating dead structures preserves the entire extraction space, whereas breaking residual cycles necessarily sacrifices legal alternatives and may degrade optimality or even feasibility.
+
+\section{Discussion}
+
+\paragraph{Feasibility versus Optimality.}
+Our classification is independent of the extraction cost
+model and preserves the entire space of legal extractions.
+However, a residual cycle represents feasible topological
+choices rather than necessarily beneficial ones. Under a
+specific cost model, some root-live e-nodes may never
+participate in an optimal extraction. This raises the
+question of whether additional cycles can be safely
+removed through cost-aware analysis without sacrificing
+optimality.
+
+\paragraph{Beyond Deletion-Only Simplification.}
+Theorem~\ref{thm:level} establishes the limit of lossless cycle removal
+by e-node deletion, rather than a fundamental limitation
+of e-graph representation. Residual cycles may arise
+because incompatible dependency orders are compactly
+encoded in shared e-classes. Alternative representations,
+such as context-dependent class splitting, may separate
+these orders while preserving all legal extraction choices.
+The challenge is to eliminate cyclic dependencies without
+sacrificing DAG sharing or excessively increasing the
+representation size.
 
 \section{Conclusion}
-Not all e-graph cycles are equal. Cycles through local-dead and root-context-dead e-nodes are artifacts of a compact representation and can be removed without losing any legal extraction; residual cycles encode a genuine choice of topological order, and no deletion of e-nodes removes them losslessly. Modelling extractions as B-hyperpaths turns the removable cycles into the complements of two hypernetworks, so that published hypernetwork algorithms identify them exactly. On real e-graphs, most classes on cycles lie only on removable cycles, and pruning them shrinks exact extraction models without changing any optimum. Exact root-context pruning on large cyclic e-graphs and lossless class splitting for residual cycles are the natural next steps.
+Not all e-graph cycles are equal. Some disappear when extraction-dead e-nodes are removed, without sacrificing any legal extraction; others persist because they encode incompatible dependency orders among individually legal DAGs. We characterize these two phenomena through semantic liveness and establish a correspondence between legal extractions and B-hyperpaths, enabling lossless cycle analysis using established hypernetwork algorithms.
+Our experiments show that many cyclic dependencies in real e-graphs can be eliminated losslessly, reducing the size of exact extraction models, while heuristic cycle breaking may sacrifice legal solutions, optimality, or even feasibility. Efficient root-context analysis on large cyclic e-graphs and lossless representations of residual topological choices remain important directions for future work.
 
 \clearpage
 \bibliographystyle{ACM-Reference-Format}

@@ -198,7 +198,8 @@ def summarize(extraction, lossy, scaling, uptime):
         FTCFCertified=sum(int(r["res_lb_classes"] or 0) > 0 for r in after_ld),
         FTCFFree=sum(residual_upper(r) == 0 for r in fast_exact),
         FResLB=lower, FResUB=upper, FResLBPercent=percent(lower, all_raw),
-        FResUBPercent=percent(upper, all_raw), FRemovablePercent=percent(all_raw - upper, all_raw),
+        FResUBPercent=percent(upper, all_raw),
+        FRemovablePercent=f"{(10_000 * (all_raw - upper) // all_raw) / 100:.2f}",
         FPtwoShare=percent(sum_int(extraction, "f_p2_live"), sum_int(extraction, "f_live")),
         FMedianSeconds=f"{median(fast_s):.1f}" if fast_s else "--",
         FUnknownNodes=sum_int(extraction, "f_unknown"),
@@ -213,14 +214,12 @@ def cycle_figure_row(family, rows):
     after_ld = sum_int(rows, "cyc_classes_after_ld")
     lower, upper = sum_int(rows, "res_lb_classes"), sum(map(residual_upper, rows))
     scale = 10**6
-    parts = [round(100 * scale * count / raw) for count in (raw - after_ld, after_ld - upper, lower)]
-    remaining = 100 * scale - sum(parts)
-    if remaining < 0:
-        largest = max(range(len(parts)), key=parts.__getitem__)
-        parts[largest] += remaining
-        remaining = 0
+    parts = [round(100 * scale * count / raw)
+             for count in (raw - after_ld, after_ld - upper, lower, upper - lower)]
+    largest = max(range(len(parts)), key=parts.__getitem__)
+    parts[largest] += 100 * scale - sum(parts)
     return (family, SUITES[family] if family != "all" else "All",
-            *(f"{count / scale:.6f}" for count in (*parts, remaining)))
+            *(f"{count / scale:.6f}" for count in parts))
 
 
 def plotted_time(row, stage):

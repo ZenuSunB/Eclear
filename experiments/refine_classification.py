@@ -31,7 +31,7 @@ def refine(row):
         do_solve = row["subset"] == "S-solve"
         deleted = graph.nodes.keys() - dfs_cycle_break(graph).nodes.keys() if do_solve else set()
         record_classification(row, result, do_solve=do_solve, deleted=deleted)
-        row.update(f_exact=int(result.exact), f_round="2", f_inherit="count")
+        row.update(f_round="2", f_inherit="count")
     print(f"{family}/{filename}: {'accepted' if accepted else 'retained initial result'}, "
           f"{len(result.unknown)} unresolved e-nodes, "
           f"{result.res_lb[1]}–{result.res_ub[1]} cyclic classes", flush=True)

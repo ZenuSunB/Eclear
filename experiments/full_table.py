@@ -58,7 +58,7 @@ ROVER_NAMES = (
     (r"fir_8_tap_(\d+)iteration_egraph", "fir8t{}r"),
     (r"mcm_3_7_21_original_(\d+)iteration_egraph", "mcm37{}r"),
 )
-ACYCLIC_SYMBOLS = {"na": "--", "yes": r"\checkmark", "no": r"$\times$", "unknown": "?"}
+ACYCLIC_SYMBOLS = {"na": "--", "yes": r"\checkmark", "no": r"$\times$", "unknown": "Unresolved"}
 
 
 def short_name(family, filename):
@@ -178,7 +178,7 @@ def format_body(rows, families, *, include_grand_total=False):
             if exact:
                 rcd_cell = tex_integer(rcd)
             else:
-                rcd_cell = r"$\geq$" + tex_integer(rcd) if rcd else "?"
+                rcd_cell = r"$\geq$" + tex_integer(rcd)
             lines.append(tex_row([
                 tex_text(row["short"]), tex_integer(nodes), tex_integer(ld),
                 rcd_cell, format_reduction(nodes, ld + rcd, exact),
@@ -201,6 +201,7 @@ def write_bodies(rows):
 def summary(rows):
     maximum = max(rows, key=lambda row: row["reduction_pct"])
     cyclic = [row for row in rows if row["cyc_g"]]
+    nasrnn, = (row for row in rows if (row["family"], row["short"]) == ("tensat", "nasrnn"))
     return dict(
         FullRCDExact=sum(row["rcd_exact"] for row in rows),
         FullAcyclicAfter=sum(row["acyclic_after"] == "yes" for row in rows),
@@ -211,6 +212,9 @@ def summary(rows):
         FullMaxReduction=f"{maximum['reduction_pct']:.1f}",
         FullMaxReductionName=tex_text(maximum["suite"] + "/" + maximum["short"]),
         FullCyclicMedianReduction=f"{median(row['reduction_pct'] for row in cyclic):.1f}",
+        NasRnnCyclicAfterLD=nasrnn["cyc_g1"],
+        NasRnnRootDead=nasrnn["rcd"],
+        NasRnnRootLive=nasrnn["kept"],
     )
 
 

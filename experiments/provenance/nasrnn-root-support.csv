@@ -1,0 +1,2 @@
+family,name,input_sha256,solver,python_sat_version,seed,sampled_orders,sat_queries,post_ld,sampled_live,root_live,rcd_unreachable,rcd_context,residual_classes,live_labels_sha256,root_classification_s
+tensat,nasrnn.rename.json,81e114ac73d438e8e95fa2b9355dd3d4a8794b03b85c1686229d7aa7b4ce34be,cadical195,1.9.dev25,0,256,1,57200,54080,54080,0,3120,0,9cb9c38868dbbff53ed875e89f7b39659175963969fd60dc7e765f75f2150da5,20.846438
